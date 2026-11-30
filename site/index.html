@@ -95,6 +95,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   <a href="#syllabus" id="nav-syllabus">Syllabus</a>
   <a href="#skills" id="nav-skills">Skills map</a>
   <a href="#careers" id="nav-careers">Career paths</a>
+  <a href="#models" id="nav-models">Open models</a>
   <a href="#costs" id="nav-costs">Costs</a>
 </header>
 
@@ -104,8 +105,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 
 <!-- ===== Lab code (plain text, rendered with textContent) ===== -->
 <script type="text/plain" id="code-w1d1">
-# No install needed today. Open any AI assistant (Claude, Copilot, ChatGPT)
-# and paste this prompt. Compare the answer with the era explorer above.
+# No install needed today. Paste this prompt into any AI assistant, or run it
+# locally on an open model:  ollama run qwen3:8b   (see the Open models page)
+# Compare the answer with the era explorer above.
 
 I am an Azure architect starting an AI learning journey.
 1. Explain, in 6 short bullet points, how we got from rule-based programs
@@ -199,12 +201,68 @@ for name, model in models.items():
 # One-time setup (macOS/Linux; on Windows use PowerShell equivalents)
 curl -LsSf https://astral.sh/uv/install.sh | sh     # fast Python project manager
 uv init ai-academy && cd ai-academy
+
+# Default: a free open model on your laptop
+#   install Ollama from https://ollama.com, then:
+ollama pull qwen3:8b          # 8 GB GPU or 16 GB RAM; use qwen3:4b on smaller laptops
+uv add openai                 # Ollama speaks the OpenAI-style API
+
+# Optional: Claude, for comparison (pay-as-you-go)
 uv add anthropic
 export ANTHROPIC_API_KEY="sk-ant-..."                 # from console.anthropic.com
-# Azure route: Claude models are also offered in Microsoft Foundry.
+</script>
+<script type="text/plain" id="code-w1d5c">
+# agent_local.py : the same agent loop on a free open model (Ollama)
+import datetime, json
+from openai import OpenAI
+
+# Ollama locally. To use GitHub Models, Groq or Azure AI Foundry instead,
+# change base_url, api_key and MODEL only.
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+MODEL = "qwen3:8b"
+
+tools = [
+    {"type": "function", "function": {
+        "name": "get_time",
+        "description": "Return the current local date and time in ISO format.",
+        "parameters": {"type": "object", "properties": {}, "required": []}}},
+    {"type": "function", "function": {
+        "name": "calculate",
+        "description": "Evaluate a basic arithmetic expression such as '23*7+1'.",
+        "parameters": {"type": "object",
+                       "properties": {"expression": {"type": "string"}},
+                       "required": ["expression"]}}},
+]
+
+def run_tool(name: str, args: dict) -> str:
+    if name == "get_time":
+        return datetime.datetime.now().isoformat()
+    if name == "calculate":
+        expr = args.get("expression", "")
+        if not set(expr) <= set("0123456789+-*/(). "):
+            return "error: only basic arithmetic is allowed"
+        return str(eval(expr))          # fine for a lab; never eval untrusted input in production
+    return f"error: unknown tool {name}"
+
+messages = [{"role": "user",
+             "content": "How many days are left until 31 December this year? Then multiply that by 24."}]
+
+for step in range(10):                              # the agent loop, capped at 10 steps
+    resp = client.chat.completions.create(model=MODEL, messages=messages, tools=tools)
+    msg = resp.choices[0].message
+    messages.append(msg.model_dump(exclude_none=True))
+    if not msg.tool_calls:                          # no tool requested: final answer
+        break
+    for call in msg.tool_calls:                     # act, then observe
+        args = json.loads(call.function.arguments or "{}")
+        print(f"  -> {call.function.name}({args})")
+        messages.append({"role": "tool", "tool_call_id": call.id,
+                         "content": run_tool(call.function.name, args)})
+
+print(msg.content)
 </script>
 <script type="text/plain" id="code-w1d5b">
-# agent.py : a real agent loop from scratch, no framework
+# agent.py : the same agent on Claude (optional, pay-as-you-go), no framework
 import datetime
 import anthropic
 
@@ -378,9 +436,9 @@ const LESSONS={
  body:`<p>A large language model does one thing: given text so far, it predicts a probability for every possible next <b>token</b> (a word piece), picks one, appends it, and repeats. Instruction tuning and reinforcement learning make that predictor helpful, and reasoning models "think" in tokens before answering.</p><p>An <b>agent</b> wraps the model in a loop with <b>tools</b>. The model reads the goal, decides which tool to call (search, a database, an API), your code runs the tool, the result goes back to the model, and it continues until the goal is met. In 2026 the plumbing is standardised: <b>tool calling</b> in every major API, the <b>Model Context Protocol (MCP)</b> for plugging tools in, and managed agent runtimes such as Azure AI Foundry Agent Service and Claude's agent offerings.</p><p>The model is the brain; your architecture is everything else: identity, data access, guardrails, evals, observability and cost. That is where an architect adds the most value.</p>`,
  slides:[["An LLM predicts the next token","Probabilities over a vocabulary, sample one, repeat. Temperature controls how adventurous the choice is."],["An agent is a loop","Goal, think, call a tool, observe the result, repeat until done."],["Standards that matter in 2026","Tool calling, MCP for tools and data, A2A for agent-to-agent, OpenTelemetry for tracing."],["Workflows vs agents","If you can draw the steps, build a workflow. Use an agent when the path cannot be known in advance."],["Your choice","Five career paths below. Pick one to highlight its focus weeks in the syllabus. You can change it any time."]],
  interactive:"token",
- lab:{intro:"Set up your environment and build a working agent with two tools, in about 60 lines, with no framework.",
-  steps:["Play with the next-token demo: move temperature from 0.2 to 1.8 and sample a few times.","Step through the agent loop diagram and read the trace.","Install uv and the Anthropic SDK (first block), and set your API key. Never commit keys to Git.","Save the second block as agent.py and run uv run agent.py. Watch it call get_time and calculate on its own.","Add a third tool of your own (for example, list files in a folder, or look up an Azure region from a small dictionary) and ask a question that needs it.","Read the career paths below, pick one, and write in your notes why."],
-  code:[["Setup","code-w1d5a"],["agent.py","code-w1d5b"]]},
+ lab:{intro:"Set up your environment and build a working agent with two tools, in about 60 lines, with no framework. It runs on a free open model on your laptop.",
+  steps:["Play with the next-token demo: move temperature from 0.2 to 1.8 and sample a few times.","Step through the agent loop diagram and read the trace.","Install uv and Ollama and pull qwen3:8b (first block). The Open models page lists smaller and bigger options for your hardware.","Save the second block as agent_local.py and run uv run agent_local.py. Watch the open model call get_time and calculate on its own.","Optional: run the Claude version (third block) on the same question and compare speed, accuracy and how each model reasons. Never commit API keys to Git.","Add a third tool of your own (for example, list files in a folder, or look up an Azure region from a small dictionary) and ask a question that needs it.","Read the career paths below, pick one, and write in your notes why."],
+  code:[["Setup","code-w1d5a"],["agent_local.py (default: free open model)","code-w1d5c"],["agent.py (optional: Claude)","code-w1d5b"]]},
  quiz:[["What does an LLM actually output at each step?",["A full answer at once","A probability distribution over the next token","A database query","An image"],1,"It generates one token at a time from a probability distribution."],["What turns an LLM into an agent?",["A bigger model","A loop where the model can call tools and see results","A faster GPU","A longer prompt"],1,"Tools plus a loop let it act and react toward a goal."],["What is MCP?",["A Microsoft certification","An open protocol for connecting AI apps to tools and data","A neural network layer","A cloud region"],1,"The Model Context Protocol standardises how agents discover and call tools and read data."],["In agent.py, when does the while loop stop?",["After 3 iterations","When stop_reason is no longer tool_use","When the API key expires","Never"],1,"If the model stops requesting tools, it has its final answer."]],
  videos:[["Andrej Karpathy: Intro to Large Language Models","https://www.youtube.com/watch?v=zjkBMFhNj_g"],["Anthropic: Building effective agents","https://www.anthropic.com/engineering/building-effective-agents"],["Model Context Protocol docs","https://modelcontextprotocol.io"],["Azure AI Foundry Agent Service docs","https://learn.microsoft.com/azure/ai-foundry/agents/"]],
  narr:["Day five: from generative AI to agentic AI.","A large language model predicts the next token, a small piece of a word, picks one, appends it and repeats. Temperature controls how adventurous each pick is.","An agent wraps the model in a loop with tools. It reads a goal, decides which tool to call, your code runs it, the result goes back, and it continues until done.","In 2026 the plumbing is standard: tool calling in every API, the Model Context Protocol for plugging in tools and data, and managed agent runtimes such as Azure AI Foundry Agent Service.","The model is the brain. Your architecture is everything else: identity, data access, guardrails, evaluation, observability and cost. That is where you, as an architect, add the most value.","Today you will build a working agent with two tools, and choose the career path you want this course to emphasise."]}
@@ -413,7 +471,7 @@ let cleanup=[];
 function route(){cleanup.forEach(f=>f());cleanup=[];stopTalk();
  const h=(location.hash||"#today").slice(1);
  document.querySelectorAll("header.top a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h));
- if(LESSONS[h])renderLesson(h);else if(h==="syllabus")renderSyllabus();else if(h==="careers")renderCareers();else if(h==="skills")renderSkills();else if(h==="costs")renderCosts();else renderToday();
+ if(LESSONS[h])renderLesson(h);else if(h==="syllabus")renderSyllabus();else if(h==="careers")renderCareers();else if(h==="skills")renderSkills();else if(h==="costs")renderCosts();else if(h==="models")renderModels();else renderToday();
  window.scrollTo(0,0)}
 addEventListener("hashchange",route);
 
@@ -514,6 +572,75 @@ function renderSkills(){const wkDone=w=>ALL.filter(x=>x.w===w).every(x=>S.done[x
    <div class="card"><h3>Your domain</h3><p class="small">Labs and tutor examples use Azure and enterprise scenarios, because domain expertise is your edge.</p></div>
   </div></div></section>`}
 
+/* ================= OPEN MODELS ================= */
+const OM=[
+ ["Chat and agents with tool calling",[
+  ["Qwen3 8B","qwen3:8b","8 GB GPU or 16 GB laptop","Apache 2.0","Default for the labs: good tool calling and a thinking mode, and it runs on most laptops"],
+  ["gpt-oss 20B","gpt-oss:20b","16 GB RAM or GPU","Apache 2.0","OpenAI's open model. Strong reasoning and tool use, 128K context"],
+  ["Qwen3 30B-A3B (MoE)","qwen3:30b","24 GB GPU or 32 GB Mac","Apache 2.0","Much smarter, still fast because only 3B parameters are active"],
+  ["gpt-oss 120B","gpt-oss:120b","64 to 128 GB unified memory or 80 GB GPU","Apache 2.0","Near-frontier open model; run it in the cloud or on a big Mac"]]],
+ ["Coding",[
+  ["Qwen3-Coder 30B","qwen3-coder:30b","24 GB GPU or 32 GB Mac","Apache 2.0","Best local coding model per GB; 256K context"],
+  ["Devstral","devstral","24 GB GPU or 32 GB Mac","Apache 2.0","Mistral's agentic coding model, built for coding agents"],
+  ["Qwen2.5-Coder 7B","qwen2.5-coder:7b","8 GB","Apache 2.0","Small autocomplete and code chat for laptops"]]],
+ ["Small models for laptops",[
+  ["Qwen3 4B","qwen3:4b","8 GB laptop","Apache 2.0","Smallest model that still calls tools reliably"],
+  ["Llama 3.2 3B","llama3.2:3b","8 GB laptop","Llama Community License","Fast and good for simple chat and summaries"],
+  ["Phi-4-mini","phi4-mini","8 GB laptop","MIT","Microsoft's small model; also on Foundry Local"],
+  ["Gemma 3 4B","gemma3:4b","8 GB laptop","Gemma Terms","Small, and it can read images"]]],
+ ["Reasoning",[
+  ["DeepSeek-R1 8B","deepseek-r1:8b","8 to 16 GB","MIT","Shows its chain of thought, which is useful for learning how reasoning models behave"],
+  ["Qwen3 (thinking mode)","qwen3:8b","8 GB GPU or 16 GB laptop","Apache 2.0","Turn thinking on or off for each request"]]],
+ ["Vision (images, documents, screenshots)",[
+  ["Qwen2.5-VL 7B","qwen2.5vl:7b","8 to 12 GB","Apache 2.0","OCR, charts, invoices, UI screenshots"],
+  ["Gemma 3 12B","gemma3:12b","12 GB GPU","Gemma Terms","General image and text understanding"],
+  ["Llama 3.2 Vision 11B","llama3.2-vision","12 GB GPU","Llama Community License","Image Q&A"]]],
+ ["Embeddings (RAG, weeks 14 and 15)",[
+  ["nomic-embed-text","nomic-embed-text","Any laptop","Apache 2.0","Tiny, fast default for RAG labs"],
+  ["BGE-M3","bge-m3","Any laptop","MIT","Multilingual, long documents, dense and sparse vectors"],
+  ["Qwen3-Embedding 0.6B / 4B / 8B","qwen3-embedding","Laptop for 0.6B, GPU for 8B","Apache 2.0","Near the top of the MTEB leaderboard; pick a size for your hardware"]]],
+ ["Reranking (week 14)",[
+  ["BGE Reranker v2 M3","BAAI/bge-reranker-v2-m3 (Hugging Face)","Any laptop (CPU is fine)","Apache 2.0","Run it with the sentence-transformers CrossEncoder"],
+  ["Qwen3-Reranker 0.6B","Qwen/Qwen3-Reranker-0.6B (Hugging Face)","Laptop or small GPU","Apache 2.0","Stronger reranker, same family as Qwen3-Embedding"]]]
+];
+const RUNNERS=[
+ ["Ollama","Easiest way to run models on Windows, Mac or Linux. ollama pull, then call its OpenAI-compatible API at localhost:11434. Used in every lab.","https://ollama.com"],
+ ["LM Studio","Desktop app with a model browser, chat window and local OpenAI-compatible server. Good for trying models before you code.","https://lmstudio.ai"],
+ ["llama.cpp","The engine under most local tools. Runs GGUF files on CPU or GPU with fine control.","https://github.com/ggml-org/llama.cpp"],
+ ["vLLM","High-throughput serving on a GPU server or Azure GPU VM. Production-grade and OpenAI-compatible (weeks 12 and 23).","https://docs.vllm.ai"],
+ ["Hugging Face","Home of open model weights. Transformers and sentence-transformers for fine-tuning, embeddings and rerankers (week 16).","https://huggingface.co/models"],
+ ["Foundry Local","Microsoft's on-device runtime for Phi, Qwen and other models on Windows and Mac, with an OpenAI-compatible API.","https://learn.microsoft.com/azure/ai-foundry/foundry-local/"],
+ ["Azure AI Foundry model catalog","Llama, Mistral, Phi, DeepSeek, gpt-oss and more as pay-per-token serverless APIs or on your own GPUs. Use it when you want open models in Azure.","https://ai.azure.com/catalog"],
+ ["GitHub Models","Free, rate-limited API for many open models with just a GitHub account. Good when your laptop is too small.","https://github.com/marketplace/models"],
+ ["Groq and OpenRouter","Hosted open models with free tiers. Groq is very fast; OpenRouter lists free variants of many models.","https://console.groq.com"]
+];
+function renderModels(){
+ $("#view").innerHTML=`<section class="band"><div class="wrap">
+  <h1>Open models for every lab</h1>
+  <p>All course labs now run on free, open-weight models by default. You download a model once with Ollama, and your code talks to it through the same OpenAI-style API that the cloud providers use. Switching to Claude, Azure OpenAI or a hosted open model later is a two-line change.</p>
+  <div class="card"><h3>Start here (10 minutes)</h3><ol class="steps">
+   <li>Install Ollama from ollama.com.</li>
+   <li>In a terminal: <code>ollama pull qwen3:8b</code> and <code>ollama pull nomic-embed-text</code>.</li>
+   <li>Test it: <code>ollama run qwen3:8b "Explain RAG in two sentences"</code>.</li>
+   <li>In Python, point the OpenAI client at <code>http://localhost:11434/v1</code>. The Week 1 agent lab shows how.</li></ol>
+   <p class="small mute">Not enough memory? Use <code>qwen3:4b</code>, or call the same models free through GitHub Models or Groq. Only the base URL and model name change.</p></div>
+  <h2>Which hardware do you have?</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Your machine</th><th>Chat and agents</th><th>Coding</th><th>Embeddings</th></tr></thead><tbody>
+   <tr><td>8 GB RAM laptop</td><td>qwen3:4b</td><td>qwen2.5-coder:7b (slow)</td><td>nomic-embed-text</td></tr>
+   <tr><td>16 GB laptop, or 8 GB GPU</td><td>qwen3:8b or gpt-oss:20b</td><td>qwen2.5-coder:7b</td><td>nomic-embed-text, bge-m3</td></tr>
+   <tr><td>24 GB GPU or 32 GB Mac</td><td>qwen3:30b</td><td>qwen3-coder:30b, devstral</td><td>qwen3-embedding</td></tr>
+   <tr><td>64 to 128 GB Mac or cloud GPU</td><td>gpt-oss:120b</td><td>qwen3-coder:30b</td><td>qwen3-embedding:8b</td></tr>
+  </tbody></table></div>
+  <h2>Recommended models by task</h2>
+  ${OM.map(([cat,ms])=>`<h3 style="margin-top:22px">${esc(cat)}</h3><div class="scroll"><table class="stack"><thead><tr><th>Model</th><th>How to get it</th><th>Needs</th><th>License</th><th>Why</th></tr></thead><tbody>${ms.map(m=>`<tr><td><b>${esc(m[0])}</b></td><td><code>${esc(m[1].includes("/")?m[1]:"ollama pull "+m[1])}</code></td><td>${esc(m[2])}</td><td>${esc(m[3])}</td><td>${esc(m[4])}</td></tr>`).join("")}</tbody></table></div>`).join("")}
+  <div class="card" style="margin-top:22px"><h3>Newer models to try</h3><p class="small">Open models improve every few months. Newer generations released in 2026 include Qwen 3.5 to 3.8, Gemma 4, DeepSeek V4, GLM-5, Kimi K3 and Mistral Small 4. Check <a href="https://ollama.com/library" target="_blank" rel="noopener">the Ollama library</a> for the exact tag before you pull one, and test it on your own tools: multi-step tool calling is where small models differ most. The tags above are long-standing ones that the labs are written against. The largest new models (hundreds of billions of parameters) need cloud GPUs or a hosted API.</p></div>
+  <h2>Ways to run open models</h2>
+  <div class="grid">${RUNNERS.map(r=>`<div class="card"><h3><a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[0])}</a></h3><p class="small">${esc(r[1])}</p></div>`).join("")}</div>
+  <h2>Licenses, briefly</h2>
+  <p>Apache 2.0 and MIT models (Qwen, gpt-oss, Mistral's open models, Phi, DeepSeek, BGE, nomic) are free for commercial use. Llama and Gemma have their own terms: fine for learning and most companies, but read them before you ship a product. Some newer large models restrict use by very large companies. For client work, check the license before you design around a model.</p>
+  <p class="small mute">Hardware figures assume 4-bit quantized downloads (the Ollama default). Longer contexts need more memory. Ollama's default context is small, so raise it with num_ctx or OLLAMA_CONTEXT_LENGTH for RAG and agent labs.</p>
+ </div></section>`}
+
 /* ================= COSTS ================= */
 /* [week, full-Azure infra $, est. LLM tokens (millions), low-cost path note, full-Azure path note] */
 const COSTS=[
@@ -542,11 +669,11 @@ const COSTS=[
  [23,15,0,"Container Apps free grant, GitHub Actions free minutes","AKS with one small node for a few days"],
  [24,30,15,"Free tiers plus a small model","About a month of hosting your capstone"]
 ];
-const MODELS={small:["Small models (Claude Haiku 5.5, GPT mini/nano class)",0.16],mixed:["Mostly small, mid-size for agent weeks",0.8],mid:["Mid-size (Claude Sonnet 5.5 class)",3.2],top:["Frontier (Claude Opus 5.5 class)",6.4]};
-function renderCosts(){const st={path:"low",model:"mixed",sub:0};
+const MODELS={open:["Open models, local with Ollama or free hosted tiers",0],small:["Small models (Claude Haiku 5.5, GPT mini/nano class)",0.16],mixed:["Mostly small, mid-size for agent weeks",0.8],mid:["Mid-size (Claude Sonnet 5.5 class)",3.2],top:["Frontier (Claude Opus 5.5 class)",6.4]};
+function renderCosts(){const st={path:"low",model:"open",sub:0};
  $("#view").innerHTML=`<section class="band"><div class="wrap">
   <h1>What the whole course costs</h1>
-  <p>Most of the course runs on free tiers, open-source tools and your laptop. Real money goes to two things: LLM tokens, and Azure services you choose to run in the cloud. Pick a path to see your estimate.</p>
+  <p>Most of the course runs on free tiers, open-source tools and your laptop. With open models running locally, LLM tokens cost nothing, so the only real spending is on Azure services you choose to run in the cloud and an optional coding tool. Paid models are still an option for comparison. Pick a path to see your estimate.</p>
   <div class="card"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))">
    <div><h3>Path</h3><div class="chips" id="cpath"><button class="chip" data-v="low">Low cost: free tiers and local</button><button class="chip" data-v="full">Full Azure: real cloud services</button></div></div>
    <div><h3>Models for labs</h3><select id="cmodel">${Object.entries(MODELS).map(([k,m])=>`<option value="${k}">${esc(m[0])}</option>`).join("")}</select></div>
@@ -641,7 +768,7 @@ function renderLesson(id){const L=LESSONS[id];const meta=ALL.find(x=>x.id===id);
   <div class="deck" id="deck" tabindex="0" aria-label="Slides, use arrow keys">${L.slides.map((s,i)=>`<div class="slide"><span class="n">${i+1} / ${L.slides.length}</span><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p></div>`).join("")}</div>
   <div class="deckbar"><button class="btn ghost" id="sp">Previous</button><button class="btn ghost" id="sn">Next</button><span class="small mute" id="sc"></span></div>
   <h2 id="play">Try it yourself</h2><div id="inter"></div>
-  <h2 id="lab">Hands-on lab</h2><p>${esc(L.lab.intro)}</p>${meta.w===1&&meta.d>1?'<p class="small mute">Week 1 labs are guided: copy, run and observe what happens. Week 2 teaches the Python behind every line, and Week 12 covers tool calling in depth.</p>':""}
+  <h2 id="lab">Hands-on lab</h2><p>${esc(L.lab.intro)}</p>${meta.w===1&&meta.d>1?'<p class="small mute">Week 1 labs are guided: copy, run and observe what happens. Week 2 teaches the Python behind every line, and Week 12 covers tool calling in depth. LLM labs default to free open models (see the <a href="#models">Open models</a> page).</p>':""}
   <ol class="steps">${L.lab.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
   ${L.lab.code.map(([lab,cid],i)=>`<div class="codehead"><span>${esc(lab)}</span><button class="btn" data-copy="${cid}">Copy</button></div><pre id="pre-${i}"></pre>`).join("")}
   <h2 id="quiz">Check yourself</h2><div id="qz"></div>
