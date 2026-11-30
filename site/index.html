@@ -95,6 +95,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   <a href="#syllabus" id="nav-syllabus">Syllabus</a>
   <a href="#skills" id="nav-skills">Skills map</a>
   <a href="#careers" id="nav-careers">Career paths</a>
+  <a href="#costs" id="nav-costs">Costs</a>
 </header>
 
 <main id="view"></main>
@@ -412,7 +413,7 @@ let cleanup=[];
 function route(){cleanup.forEach(f=>f());cleanup=[];stopTalk();
  const h=(location.hash||"#today").slice(1);
  document.querySelectorAll("header.top a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h));
- if(LESSONS[h])renderLesson(h);else if(h==="syllabus")renderSyllabus();else if(h==="careers")renderCareers();else if(h==="skills")renderSkills();else renderToday();
+ if(LESSONS[h])renderLesson(h);else if(h==="syllabus")renderSyllabus();else if(h==="careers")renderCareers();else if(h==="skills")renderSkills();else if(h==="costs")renderCosts();else renderToday();
  window.scrollTo(0,0)}
 addEventListener("hashchange",route);
 
@@ -512,6 +513,94 @@ function renderSkills(){const wkDone=w=>ALL.filter(x=>x.w===w).every(x=>S.done[x
    <div class="card"><h3>Visual first</h3><p class="small">Each lesson has an animated diagram, slides and an interactive demo, and you can also listen to it.</p></div>
    <div class="card"><h3>Your domain</h3><p class="small">Labs and tutor examples use Azure and enterprise scenarios, because domain expertise is your edge.</p></div>
   </div></div></section>`}
+
+/* ================= COSTS ================= */
+/* [week, full-Azure infra $, est. LLM tokens (millions), low-cost path note, full-Azure path note] */
+const COSTS=[
+ [1,0,1,"Claude API or Azure OpenAI pay-as-you-go, a few dollars at most","Same"],
+ [2,0,0,"Python, uv, Git, Docker Desktop: all free","Same"],
+ [3,0,0,"Copilot Free, Cursor Hobby, Static Web Apps Free tier","Same; optionally a $10-20/month coding tool"],
+ [4,5,0,"DuckDB and Postgres run locally","Azure Database for PostgreSQL B1ms (free 12 months for new accounts) plus Event Hubs Basic for a week"],
+ [5,20,0,"Fabric 60-day free trial, Databricks Free Edition","Azure Databricks small cluster, about 10 hours"],
+ [6,0,0,"scikit-learn on your laptop","Same"],
+ [7,3,0,"MLflow locally","Azure ML compute instance, about 10 hours, auto-shutdown on"],
+ [8,5,0,"Container Apps free monthly grant covers a demo API","Plus Azure Container Registry Basic for a month"],
+ [9,5,0,"Google Colab free GPU","NC4as T4 v3 GPU at about $0.53/hour, about 10 hours"],
+ [10,5,0,"Colab free GPU","GPU compute instance, about 10 hours"],
+ [11,0,6,"promptfoo and DSPy run many test calls: use a small model","Same, plus Azure OpenAI deployments"],
+ [12,0,6,"Ollama local models are free","Claude, Azure OpenAI and Foundry Models side by side"],
+ [13,0,5,"LangChain, LlamaIndex, Semantic Kernel: open source","Same"],
+ [14,35,4,"Azure AI Search Free tier, local pgvector or Qdrant, Document Intelligence free pages","Azure AI Search Basic for about two weeks (weeks 14 and 15), then delete"],
+ [15,0,15,"GraphRAG indexing is token-heavy: keep the corpus small","Larger corpus, Neo4j AuraDB Free"],
+ [16,40,2,"LoRA on Colab with Unsloth: free","Azure AI Foundry fine-tuning: training plus hourly hosting. Delete the deployment the same day"],
+ [17,0,8,"Agent loops resend context, so tokens add up","Same"],
+ [18,0,8,"LangGraph is open source; self-host on Container Apps","Same; LangGraph Platform is optional and paid"],
+ [19,0,3,"MCP SDKs are free","Same"],
+ [20,5,15,"Multi-agent runs burn the most tokens","Foundry Agent Service plus tools such as web grounding"],
+ [21,5,15,"LangSmith Developer free tier, Langfuse self-hosted, PyRIT and promptfoo open source","Application Insights beyond the free 5 GB a month; LLM-as-judge tokens"],
+ [22,10,5,"Content Safety free tier, LiteLLM open source","API Management (Consumption tier) and Content Safety paid tier"],
+ [23,15,0,"Container Apps free grant, GitHub Actions free minutes","AKS with one small node for a few days"],
+ [24,30,15,"Free tiers plus a small model","About a month of hosting your capstone"]
+];
+const MODELS={small:["Small models (Claude Haiku 5.5, GPT mini/nano class)",0.16],mixed:["Mostly small, mid-size for agent weeks",0.8],mid:["Mid-size (Claude Sonnet 5.5 class)",3.2],top:["Frontier (Claude Opus 5.5 class)",6.4]};
+function renderCosts(){const st={path:"low",model:"mixed",sub:0};
+ $("#view").innerHTML=`<section class="band"><div class="wrap">
+  <h1>What the whole course costs</h1>
+  <p>Most of the course runs on free tiers, open-source tools and your laptop. Real money goes to two things: LLM tokens, and Azure services you choose to run in the cloud. Pick a path to see your estimate.</p>
+  <div class="card"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))">
+   <div><h3>Path</h3><div class="chips" id="cpath"><button class="chip" data-v="low">Low cost: free tiers and local</button><button class="chip" data-v="full">Full Azure: real cloud services</button></div></div>
+   <div><h3>Models for labs</h3><select id="cmodel">${Object.entries(MODELS).map(([k,m])=>`<option value="${k}">${esc(m[0])}</option>`).join("")}</select></div>
+   <div><h3>Coding tool plan</h3><select id="csub"><option value="0">Free tiers only (Copilot Free, Cursor Hobby)</option><option value="10">About $10 a month (GitHub Copilot Pro)</option><option value="20">About $20 a month (Claude Pro with Claude Code, or Cursor Pro)</option></select></div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+   <div class="stat"><b id="ctot"></b><span>estimated total for 24 weeks</span></div>
+   <div class="stat"><b id="cwk"></b><span>about per week</span></div>
+   <div class="stat"><b id="cparts" style="font-size:18px;line-height:1.4"></b><span>breakdown</span></div>
+  </div></div>
+  <div class="card" style="margin-top:16px"><h3>Where the money goes, week by week</h3><p class="small"><span class="dot" style="background:var(--claret);border-color:var(--claret)"></span>Azure services <span class="dot" style="background:var(--teal);border-color:var(--teal);margin-left:12px"></span>LLM tokens</p><div class="fig" id="cchart" style="min-height:220px"></div></div>
+  <h2>Week-by-week detail</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Week</th><th>What you use</th><th style="text-align:right">Cloud</th><th style="text-align:right">Tokens</th></tr></thead><tbody id="ctab"></tbody></table></div>
+  <h2>Free tiers and credits to use</h2>
+  <ul>
+   <li><b>Azure free account:</b> $200 credit for 30 days, plus 12 months of free amounts (small VMs, PostgreSQL B1ms, Container Registry) and always-free amounts (Container Apps 180,000 vCPU-seconds a month, Functions, Cosmos DB 1,000 RU/s, App Service). Open it around week 12, so the 30-day credit lands on the paid weeks (RAG, fine-tuning) instead of the free early ones.</li>
+   <li><b>Visual Studio subscription or employer sandbox:</b> as an Azure architect you may already get monthly Azure credits through work. That could cover the whole full-Azure path.</li>
+   <li><b>Free tools:</b> GitHub Free with Actions minutes, GitHub Copilot Free, Cursor Hobby, Google Colab, Hugging Face, Ollama, Fabric 60-day trial, Databricks Free Edition, LangSmith Developer tier, Langfuse (self-hosted), promptfoo, PyRIT, Qdrant and Neo4j free cloud tiers. Every framework (LangChain, LangGraph, LlamaIndex, Semantic Kernel, AutoGen, CrewAI, Microsoft Agent Framework) is open source.</li>
+  </ul>
+  <h2>Ten habits that keep the bill small</h2>
+  <ol>
+   <li>Set an Azure budget of $25 a month with alerts at 50%, 80% and 100% on day one.</li>
+   <li>Create one resource group per week (rg-learnai-w14) and delete it when the week ends: <code>az group delete -n rg-learnai-w14 --yes</code>.</li>
+   <li>Turn on auto-shutdown for compute instances and GPU VMs.</li>
+   <li>Prefer services that scale to zero: Container Apps, Functions, Static Web Apps, serverless SQL.</li>
+   <li>Delete Azure AI Search after the RAG weeks. A Basic service bills every hour, even when idle.</li>
+   <li>Delete fine-tuned model deployments the same day. Hosting is billed per hour, whether or not you use it.</li>
+   <li>Use a small model while you build and switch to a larger one only for the final run.</li>
+   <li>Set max_tokens, cache repeated prompts, and cap agent loops at a fixed number of steps.</li>
+   <li>Set a monthly spend limit in the Claude or OpenAI console as well.</li>
+   <li>Tag everything (course=learnai) and check Cost Management every Friday.</li>
+  </ol>
+  <p class="small mute">These are planning estimates as of November 2026, based on list prices and typical lab usage (about 110 million tokens over the course, roughly 85% of them input). Azure prices vary by region and change often, so confirm in the <a href="https://azure.microsoft.com/pricing/calculator/" target="_blank" rel="noopener">Azure pricing calculator</a> before you create anything large. Model prices: Claude Haiku 5.5 $0.10/$0.50, Sonnet 5.5 $2/$10 and Opus 5.5 $4/$20 per million input/output tokens.</p>
+ </div></section>`;
+ const money=v=>"$"+Math.round(v).toLocaleString();
+ const paint=()=>{const rate=MODELS[st.model][1];
+  const rows=COSTS.map(([w,inf,tok,lo,fu])=>({w,inf:st.path==="full"?inf:0,tok:tok*rate,txt:st.path!=="full"?lo:fu==="Same"?lo:fu.startsWith("Same")?lo+". "+fu.replace(/^Same[;,]?\s*/,"").replace(/^./,c=>c.toUpperCase()):fu}));
+  const infra=rows.reduce((a,r)=>a+r.inf,0),toks=rows.reduce((a,r)=>a+r.tok,0),subs=st.sub*6,tot=infra+toks+subs;
+  $("#ctot").textContent=money(tot);$("#cwk").textContent=money(tot/24);
+  $("#cparts").textContent=`Cloud ${money(infra)} · Tokens ${money(toks)} · Tools ${money(subs)}`;
+  document.querySelectorAll("#cpath .chip").forEach(c=>c.classList.toggle("on",c.dataset.v===st.path));
+  $("#ctab").innerHTML=rows.map(r=>`<tr><td><b>${r.w}</b> ${esc(WEEKS[r.w-1][1])}</td><td>${esc(r.txt)}</td><td style="text-align:right">${money(r.inf)}</td><td style="text-align:right;white-space:nowrap">${r.tok<1&&r.tok>0?"under $1":money(r.tok)}</td></tr>`).join("");
+  st.rows=rows;drawC()};
+ const el=$("#cchart");let dims=[0,0];
+ const drawC=()=>{const [W,H]=dims;if(!W||!st.rows)return;const P={l:40,r:8,t:10,b:24};const mx=Math.max(10,...st.rows.map(r=>r.inf+r.tok));const bw=(W-P.l-P.r)/24;
+  const y=v=>H-P.b-(H-P.t-P.b)*v/mx;let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  [0,mx/2,mx].forEach(v=>s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">$${Math.round(v)}</text>`);
+  st.rows.forEach((r,i)=>{const x=P.l+i*bw+2,w=bw-4;s+=`<rect x="${x}" y="${y(r.inf)}" width="${w}" height="${H-P.b-y(r.inf)}" fill="var(--claret)"/><rect x="${x}" y="${y(r.inf+r.tok)}" width="${w}" height="${y(r.inf)-y(r.inf+r.tok)}" fill="var(--teal)"/>`;
+   if(W>=520||i%4===0)s+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mute)">${r.w}</text>`});
+  el.innerHTML=s+"</svg>"};
+ fig(el,(W,H)=>{dims=[W,H];drawC()});
+ document.querySelectorAll("#cpath .chip").forEach(c=>c.onclick=()=>{st.path=c.dataset.v;paint()});
+ $("#cmodel").value=st.model;$("#cmodel").onchange=e=>{st.model=e.target.value;paint()};$("#csub").onchange=e=>{st.sub=+e.target.value;paint()};
+ paint()}
 
 /* ================= CAREERS ================= */
 function renderCareers(){
