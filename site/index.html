@@ -93,12 +93,13 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   <b>Learnai Academy</b>
   <a href="#today" id="nav-today">Today</a>
   <a href="#syllabus" id="nav-syllabus">Syllabus</a>
+  <a href="#skills" id="nav-skills">Skills map</a>
   <a href="#careers" id="nav-careers">Career paths</a>
 </header>
 
 <main id="view"></main>
 
-<footer class="band small mute"><div class="wrap">Your own AI academy: 20 weeks, 100 one-hour sessions, about 30% theory and 70% hands-on. <span id="syncnote">Progress is saved in this browser.</span></div></footer>
+<footer class="band small mute"><div class="wrap">Your own AI academy: 24 weeks, 120 one-hour sessions, about 30% theory and 70% hands-on. <span id="syncnote">Progress is saved in this browser.</span></div></footer>
 
 <!-- ===== Lab code (plain text, rendered with textContent) ===== -->
 <script type="text/plain" id="code-w1d1">
@@ -261,31 +262,50 @@ const PATHS={
  gov:{n:"AI Governance & Security",d:"Responsible AI, risk, compliance (EU AI Act, NIST), red-teaming and agent security."}
 };
 const PHASES=[
- {t:"Foundations",s:"Rules",w:[1,2]},{t:"Data and big data",s:"Big data",w:[3,4]},{t:"Machine learning",s:"ML",w:[5,7]},
- {t:"Deep learning",s:"Deep learning",w:[8,9]},{t:"Generative AI and LLMs",s:"GenAI",w:[10,12]},{t:"RAG and knowledge",s:"RAG",w:[13,14]},
- {t:"Agentic AI",s:"Agents",w:[15,18]},{t:"Deploy, govern and capstone",s:"Production",w:[19,20]}
+ {t:"Foundations and AI-assisted development",s:"Foundations",w:[1,3]},{t:"Data and big data",s:"Big data",w:[4,5]},{t:"Machine learning",s:"ML",w:[6,8]},
+ {t:"Deep learning",s:"Deep learning",w:[9,10]},{t:"Prompting, LLMs and frameworks",s:"GenAI",w:[11,14]},{t:"RAG and knowledge",s:"RAG",w:[15,16]},
+ {t:"Agentic AI, evals and observability",s:"Agents",w:[17,21]},{t:"Security, production and capstone",s:"Production",w:[22,24]}
 ];
 const WEEKS=[
- [1,"From rules to agents",["How AI evolved: seven eras in one hour","Traditional programming vs machine learning","The big data era","AI, ML, deep learning and GenAI, untangled","From GenAI to agentic AI, and which AI career fits you"],"AI evolution notebook plus your first working agent",["arch","agent","fde","ops","gov"]],
- [2,"Your AI engineer toolkit",["Python for AI in a week: uv, types, notebooks","Git, GitHub and AI coding agents (Claude Code, GitHub Copilot)","APIs, JSON and HTTP for AI apps","Working safely with coding agents: review, sandbox, secrets","Mini build: a CLI that summarizes any article"],"Article summarizer CLI on GitHub",["agent","fde"]],
- [3,"Data engineering for AI",["SQL fundamentals with DuckDB and Postgres","pandas and Polars","Data cleaning and data quality checks","Parquet, Delta, Iceberg and the lakehouse","Streaming basics: Event Hubs and Kafka"],"Sales data pipeline",["fde","ops"]],
- [4,"Big data at scale on Azure",["Spark and distributed compute","Microsoft Fabric, Azure Databricks and OneLake","Orchestration: Data Factory, Airflow, Dagster","Data governance, privacy and PII with Microsoft Purview","Project day: IoT sensor lakehouse"],"IoT lakehouse on Fabric or Databricks",["arch","ops","gov"]],
- [5,"Machine learning core",["Supervised learning: regression","Classification","Trees and gradient boosting (XGBoost, LightGBM)","Unsupervised: clustering and PCA","Feature engineering"],"Notebook of five classic models",["agent","fde"]],
- [6,"Evaluating and shipping ML",["Train, validation, test and cross-validation","Metrics: precision, recall, ROC, MAE","Overfitting, bias and fairness","Experiment tracking with MLflow and Azure ML","Serve a model with FastAPI"],"Model API with tracked experiments",["ops","gov"]],
- [7,"ML project week",["Framing a problem with domain experts","Build day: churn or fraud model","Build day: features and tuning","Deploy to Azure Container Apps","Demo and write-up"],"Fraud or churn model API in the cloud",["fde","arch"]],
- [8,"Neural networks",["Neurons, activations and backpropagation","PyTorch fundamentals","CNNs for vision","From RNNs to why attention was needed","Training on GPUs: Colab and Azure ML compute"],"Image classifier in PyTorch",["agent"]],
- [9,"Transformers",["Attention, step by step","The transformer architecture","Tokens, tokenization and embeddings","Pretraining, scaling laws and mixture-of-experts","Multimodal models: vision, audio, video"],"Mini transformer notebook",["agent","arch"]],
- [10,"Working with LLMs",["The 2026 model landscape: frontier vs open-weight","Prompt engineering to context engineering","Structured outputs and JSON schemas","Tokens, streaming, cost and latency","Reasoning models and effort control"],"Prompt and context playbook",["arch","agent","fde","ops","gov"]],
- [11,"Building with LLM APIs",["Claude API and SDKs","Tool and function calling","Azure AI Foundry and Azure OpenAI in practice","Open models locally: Ollama, vLLM, llama.cpp","Multimodal inputs, caching and batch"],"Multi-model assistant behind one interface",["arch","agent","ops"]],
- [12,"Customizing models",["Prompt vs RAG vs fine-tune: a decision guide","LoRA and QLoRA with Hugging Face","Synthetic data generation","Distillation and small language models","Project: domain-tuned assistant"],"Fine-tuned small model for your domain",["agent","ops"]],
- [13,"RAG fundamentals",["Embeddings and semantic search","Vector stores: Azure AI Search, pgvector, Qdrant","Document parsing and chunking","Hybrid search and reranking","Build a RAG chatbot over your own documents"],"RAG chatbot over your docs",["arch","agent","fde"]],
- [14,"Advanced RAG",["Agentic RAG","GraphRAG and knowledge graphs","Contextual retrieval and citations","Evaluating RAG: groundedness and LLM-as-judge","Project: enterprise knowledge assistant"],"Enterprise knowledge assistant with evals",["arch","fde","gov"]],
- [15,"Agent foundations",["What makes an agent: loop, tools, memory","Workflows vs agents: the core design patterns","Build an agent from scratch, no framework","Memory, state and long-running tasks","Human-in-the-loop and approvals"],"Framework-free agent with approvals",["agent","fde","arch"]],
- [16,"MCP and tool ecosystems",["Model Context Protocol architecture","Build an MCP server in Python","Connect MCP to Claude, VS Code and Foundry","Agent Skills and tool search","A2A and agent interoperability"],"Your own MCP server, published",["agent","arch","ops"]],
- [17,"Frameworks and multi-agent systems",["Claude Agent SDK","LangGraph state machines","Microsoft Agent Framework and Foundry Agent Service","Multi-agent patterns: supervisor, handoffs, swarms","Computer-use and browser agents"],"Multi-agent system on Azure",["agent","arch","fde"]],
- [18,"Agents in production",["Evals for agents: golden sets, judges, trajectories","Observability: OpenTelemetry, Foundry tracing, Langfuse","Security: prompt injection, sandboxing, least privilege, Entra agent identity","Guardrails, Content Safety and cost control","Managed and long-running agents"],"Evaluated, traced, guarded agent",["ops","gov","arch"]],
- [19,"Deploy and operate",["Containers and Azure Container Apps or AKS","AI gateway with Azure API Management","CI/CD for AI: prompt versioning and evals in the pipeline","LLMOps: monitoring, drift and feedback loops","AI governance: EU AI Act, NIST AI RMF, ISO 42001"],"Production deployment with CI evals",["ops","arch","gov"]],
- [20,"Capstone",["Discovery: scope a real problem from your domain","Architecture review (Azure Well-Architected for AI)","Build and evaluate","Deploy and observe","Demo, write-up and portfolio"],"Capstone deployed and documented",["arch","agent","fde","ops","gov"]]
+ [1,"From rules to agents",["How AI evolved: seven eras in one hour","Traditional programming vs machine learning","The big data era","AI, ML, deep learning and GenAI, untangled","From GenAI to agentic AI, and which AI career fits you"],"AI evolution notebook plus your first working agent",["arch","agent","fde","ops","gov"],"Python, uv, scikit-learn, DuckDB, Claude API"],
+ [2,"Vibe coding and AI-assisted development",["Vibe coding: what it is, where it shines, where it breaks","Claude Code in depth: CLAUDE.md, plan mode, subagents, hooks, skills","GitHub Copilot agent mode, Cursor and Windsurf compared","Spec-driven development and reviewing AI-written code","Build day: vibe-code a full web app and ship it to Azure Static Web Apps"],"A working app built mostly by AI, reviewed and deployed by you",["arch","agent","fde","ops","gov"],"Claude Code, GitHub Copilot, Cursor, v0/Lovable, Azure Static Web Apps"],
+ [3,"Python, APIs and Git for AI engineers",["Python essentials with uv, type hints and Pydantic","Notebooks: Jupyter and VS Code","HTTP, REST, JSON and async for LLM apps","Git, GitHub Actions and CI basics","Mini build: an article summarizer CLI"],"Summarizer CLI with tests and CI",["agent","fde","ops"],"Python, Pydantic, httpx, pytest, GitHub Actions"],
+ [4,"Data engineering for AI",["SQL fundamentals with DuckDB and Postgres","pandas and Polars","Data cleaning and data quality checks","Parquet, Delta, Iceberg and the lakehouse","Streaming basics: Event Hubs and Kafka"],"Sales data pipeline",["fde","ops"],"SQL, DuckDB, Postgres, pandas, Polars, Great Expectations"],
+ [5,"Big data at scale on Azure",["Spark and distributed compute","Microsoft Fabric, Azure Databricks and OneLake","Orchestration: Data Factory, Airflow, Dagster","Data governance, privacy and PII with Microsoft Purview","Project day: IoT sensor lakehouse"],"IoT lakehouse on Fabric or Databricks",["arch","ops","gov"],"Spark, Fabric, Databricks, Data Factory, Purview"],
+ [6,"Machine learning core",["Supervised learning: regression","Classification","Trees and gradient boosting (XGBoost, LightGBM)","Unsupervised: clustering and PCA","Feature engineering"],"Notebook of five classic models",["agent","fde"],"scikit-learn, XGBoost, LightGBM"],
+ [7,"Evaluating and shipping ML",["Train, validation, test and cross-validation","Metrics: precision, recall, ROC, MAE","Overfitting, bias and fairness","Experiment tracking with MLflow and Azure ML","Serve a model with FastAPI"],"Model API with tracked experiments",["ops","gov"],"MLflow, Azure ML, FastAPI, Fairlearn"],
+ [8,"ML project week",["Framing a problem with domain experts","Build day: churn or fraud model","Build day: features and tuning","Deploy to Azure Container Apps","Demo and write-up"],"Fraud or churn model API in the cloud",["fde","arch"],"scikit-learn, FastAPI, Docker, Azure Container Apps"],
+ [9,"Neural networks",["Neurons, activations and backpropagation","PyTorch fundamentals","CNNs for vision","From RNNs to why attention was needed","Training on GPUs: Colab and Azure ML compute"],"Image classifier in PyTorch",["agent"],"PyTorch, Colab, Azure ML compute"],
+ [10,"Transformers",["Attention, step by step","The transformer architecture","Tokens, tokenization and embeddings","Pretraining, scaling laws and mixture-of-experts","Multimodal models: vision, audio, video"],"Mini transformer notebook",["agent","arch"],"PyTorch, Hugging Face Transformers, tiktoken"],
+ [11,"Prompt engineering",["Anatomy of a prompt: role, task, context, examples, format","Few-shot, chain-of-thought and working with reasoning models","Prompt patterns: extraction, classification, summarization, rewriting","Prompt testing and versioning with promptfoo and Prompty","Prompt optimization with DSPy, plus a prompt library for your domain"],"A tested, versioned prompt library for your work",["arch","agent","fde","ops","gov"],"Claude, Azure OpenAI, promptfoo, Prompty, DSPy"],
+ [12,"Context engineering and LLM APIs",["The 2026 model landscape: frontier vs open-weight, picking a model","Context engineering: what goes in the window, caching, compaction, memory","Structured outputs, JSON schemas and tool calling","Claude API and Azure AI Foundry / Azure OpenAI in practice","Open models locally and on Azure: Ollama, vLLM, Foundry Models"],"Multi-model assistant behind one interface",["arch","agent","ops"],"Claude API, Azure AI Foundry, Azure OpenAI, Ollama, vLLM"],
+ [13,"LLM app frameworks",["LangChain: models, prompts, LCEL chains and runnables","LlamaIndex: loading, indexing and querying your data","Semantic Kernel: plugins and planners for .NET and Python","Haystack and no-framework approaches: when to use what","Build day: same app in LangChain and LlamaIndex, compared"],"One app, two frameworks, a written comparison",["agent","arch","fde"],"LangChain, LlamaIndex, Semantic Kernel, Haystack"],
+ [14,"Customizing models",["Prompt vs RAG vs fine-tune: a decision guide","Fine-tuning with LoRA and QLoRA on Hugging Face","Fine-tuning in Azure AI Foundry","Synthetic data and distillation into small language models","Project: domain-tuned assistant, evaluated against the base model"],"Fine-tuned small model for your domain",["agent","ops"],"Hugging Face PEFT, Unsloth, Azure AI Foundry fine-tuning, Phi"],
+ [15,"RAG fundamentals",["Embeddings and semantic search","Vector stores: Azure AI Search, pgvector, Qdrant","Document parsing and chunking (Document Intelligence, Unstructured)","Hybrid search, reranking and query rewriting","Build a RAG chatbot over your own documents"],"RAG chatbot over your docs",["arch","agent","fde"],"Azure AI Search, pgvector, Qdrant, LlamaIndex, LangChain retrievers"],
+ [16,"Advanced RAG",["Agentic RAG","GraphRAG and knowledge graphs","Contextual retrieval, citations and grounding","Evaluating RAG: groundedness, Ragas, LLM-as-judge","Project: enterprise knowledge assistant"],"Enterprise knowledge assistant with evals",["arch","fde","gov"],"Microsoft GraphRAG, Neo4j, Ragas, Azure AI Search"],
+ [17,"Agent foundations",["What makes an agent: loop, tools, memory","Workflows vs agents: chaining, routing, orchestrator-workers, evaluator-optimizer","Build an agent from scratch, no framework","Memory, state and long-running tasks","Human-in-the-loop and approvals"],"Framework-free agent with approvals",["agent","fde","arch"],"Claude API tool use, Python"],
+ [18,"LangGraph deep dive",["State graphs, nodes and edges","Checkpoints, persistence and memory","Interrupts and human-in-the-loop","Supervisor and multi-agent graphs","Deploy with LangGraph Platform or Azure Container Apps"],"Production LangGraph agent with memory and approvals",["agent","fde","ops"],"LangGraph, LangGraph Studio, LangGraph Platform"],
+ [19,"MCP, A2A and tool ecosystems",["Model Context Protocol architecture: hosts, clients, servers","Build an MCP server in Python","Connect MCP to Claude, VS Code, Copilot and Foundry","Agent Skills, tool search and large toolsets","A2A protocol and agent interoperability"],"Your own MCP server, published",["agent","arch","ops"],"MCP Python SDK, FastMCP, A2A, Claude Desktop, VS Code"],
+ [20,"Multi-agent frameworks",["Microsoft Agent Framework and Foundry Agent Service","AutoGen and AG2 conversation patterns","CrewAI roles, tasks and crews","Claude Agent SDK, OpenAI Agents SDK and Google ADK compared","Computer-use and browser agents"],"Multi-agent system on Azure, with a framework comparison",["agent","arch","fde"],"Microsoft Agent Framework, AutoGen, CrewAI, Claude Agent SDK, OpenAI Agents SDK, Google ADK"],
+ [21,"Evals and observability",["Why evals: golden datasets and success criteria","LangSmith: tracing, datasets and experiments","Langfuse, OpenTelemetry GenAI and Foundry tracing","LLM-as-judge and agent trajectory evals","Red-teaming with PyRIT and promptfoo"],"Eval suite and dashboard for your agent",["ops","gov","agent","arch"],"LangSmith, Langfuse, OpenTelemetry, Azure AI Foundry evaluations, PyRIT, promptfoo"],
+ [22,"Security, guardrails and cost",["OWASP Top 10 for LLM apps and prompt injection","Guardrails: Azure AI Content Safety, Prompt Shields, NeMo Guardrails, Guardrails AI","Identity and least privilege for agents: Entra Agent ID, managed identity, Key Vault","Cost and latency optimization: caching, routing, batching, small models","AI gateway with Azure API Management"],"Hardened, cost-controlled agent behind an AI gateway",["gov","ops","arch"],"Azure AI Content Safety, NeMo Guardrails, Entra ID, API Management, LiteLLM"],
+ [23,"Deploy and LLMOps",["Containers and Azure Container Apps or AKS","CI/CD for AI: prompt and model versioning, evals in the pipeline","Monitoring, drift and user feedback loops","Infrastructure as code for AI: Bicep and Terraform","AI governance: EU AI Act, NIST AI RMF, ISO 42001"],"Production deployment with evals in CI",["ops","arch","gov"],"Docker, AKS, Container Apps, GitHub Actions, Bicep, Terraform, Azure Monitor"],
+ [24,"Capstone",["Discovery: scope a real problem from your domain","Architecture review (Azure Well-Architected for AI)","Build and evaluate","Deploy and observe","Demo, write-up and portfolio"],"Capstone deployed and documented",["arch","agent","fde","ops","gov"],"Everything above, your choice"]
+];
+const SKILLS=[
+ ["AI literacy and foundations",[["History and eras of AI",[1]],["ML and deep learning concepts",[1,6,9]],["Transformers and how LLMs work",[10]],["Choosing models",[12]]]],
+ ["AI-assisted development (vibe coding)",[["Vibe coding and its limits",[2]],["Claude Code",[2,19]],["GitHub Copilot and Cursor",[2]],["Spec-driven development",[2]],["Reviewing AI-written code",[2,3]]]],
+ ["Programming and data",[["Python, Pydantic, async",[3]],["Git and CI",[3,23]],["SQL, pandas, Polars",[4]],["Spark, Fabric, Databricks",[5]],["Data governance (Purview)",[5]]]],
+ ["Machine learning and deep learning",[["scikit-learn, XGBoost",[6,8]],["Evaluation metrics",[7]],["MLflow and Azure ML",[7]],["PyTorch",[9]],["Hugging Face",[10,14]]]],
+ ["Prompt and context engineering",[["Prompt patterns and few-shot",[11]],["Reasoning models and chain-of-thought",[11]],["Prompt testing and versioning",[11,23]],["DSPy prompt optimization",[11]],["Context engineering and caching",[12]],["Structured outputs",[12]]]],
+ ["LLM apps and frameworks",[["Claude API",[1,12,17]],["Azure AI Foundry and Azure OpenAI",[12,14,20]],["LangChain",[13,15]],["LlamaIndex",[13,15]],["Semantic Kernel",[13,20]],["Local open models (Ollama, vLLM)",[12]]]],
+ ["Fine-tuning",[["LoRA and QLoRA",[14]],["Azure fine-tuning",[14]],["Synthetic data and distillation",[14]]]],
+ ["RAG and knowledge",[["Embeddings and vector search",[15]],["Azure AI Search, pgvector, Qdrant",[15]],["Chunking and parsing",[15]],["Hybrid search and reranking",[15]],["GraphRAG",[16]],["Agentic RAG",[16]]]],
+ ["Agents and multi-agent systems",[["Agent loop and tool calling",[1,17]],["Agent design patterns",[17]],["LangGraph",[18]],["MCP",[19]],["A2A",[19]],["Microsoft Agent Framework",[20]],["AutoGen",[20]],["CrewAI",[20]],["Claude Agent SDK and OpenAI Agents SDK",[20]],["Computer-use agents",[20]]]],
+ ["Evals and observability",[["Golden datasets and success criteria",[21]],["LangSmith",[21]],["Langfuse and OpenTelemetry",[21]],["LLM-as-judge and trajectory evals",[16,21]],["Red-teaming (PyRIT, promptfoo)",[21]]]],
+ ["Security, safety and governance",[["OWASP LLM Top 10, prompt injection",[22]],["Guardrails and Content Safety",[22]],["Agent identity (Entra)",[22]],["EU AI Act, NIST AI RMF, ISO 42001",[23]]]],
+ ["Production, cost and LLMOps",[["Docker, Container Apps, AKS",[8,23]],["AI gateway (API Management)",[22]],["Cost and latency optimization",[22]],["CI/CD with evals",[23]],["Monitoring and feedback loops",[23]],["Infrastructure as code",[23]]]],
+ ["Consulting and career",[["Choosing your path",[1]],["Discovery with domain experts",[8,24]],["Architecture reviews",[24]],["Demos and portfolio",[24]]]]
 ];
 const ERAS=[
  {n:"Traditional programming",y:"1950s to 2000s",c:"Humans write every rule. Works for small, structured data and clear logic like payroll or tax.",ex:"An if/else loan check",az:"SQL Server, App Service"},
@@ -392,7 +412,7 @@ let cleanup=[];
 function route(){cleanup.forEach(f=>f());cleanup=[];stopTalk();
  const h=(location.hash||"#today").slice(1);
  document.querySelectorAll("header.top a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h));
- if(LESSONS[h])renderLesson(h);else if(h==="syllabus")renderSyllabus();else if(h==="careers")renderCareers();else renderToday();
+ if(LESSONS[h])renderLesson(h);else if(h==="syllabus")renderSyllabus();else if(h==="careers")renderCareers();else if(h==="skills")renderSkills();else renderToday();
  window.scrollTo(0,0)}
 addEventListener("hashchange",route);
 
@@ -402,23 +422,24 @@ function fig(el,draw){const ro=new ResizeObserver(()=>{if(el.clientWidth>40)draw
 function renderToday(){
  const n=nextUp(),built=!!LESSONS[n.id],dc=doneCount();
  const start=S.start?new Date(S.start):new Date();
- const plan=addSchoolDays(start,100);
+ const plan=addSchoolDays(start,ALL.length);
  const elapsedDays=Math.max(1,(Date.now()-start)/864e5);
- const rate=dc/elapsedDays; const proj=dc>=3&&rate>0?new Date(Date.now()+(100-dc)/rate*864e5):null;
+ const rate=dc/elapsedDays; const proj=dc>=3&&rate>0?new Date(Date.now()+(ALL.length-dc)/rate*864e5):null;
  $("#view").innerHTML=`<section class="band"><div class="wrap hero">
   <div><span class="pill">Week ${n.w}, session ${n.d} of 5 · ${esc(PATHS[S.path].n)} focus</span>
    <h1 style="margin-top:12px">${dc?"Next stop":"Your first stop"}: ${esc(n.t)}</h1>
    <p class="mute">One hour: about 20 minutes of concepts and visuals, 40 minutes hands-on. Do five a week, or more when you have time.</p>
-   <div class="row">${built?`<a class="btn teal" href="#${n.id}">Start session</a>`:`<span class="pill c">This session is being written next</span>`}<a class="btn ghost" href="#syllabus">See all 100 sessions</a></div></div>
+   <div class="row">${built?`<a class="btn teal" href="#${n.id}">Start session</a>`:`<span class="pill c">This session is being written next</span>`}<a class="btn ghost" href="#syllabus">See all ${ALL.length} sessions</a></div></div>
   <div class="card"><h3>Your route from rules to agents</h3><p class="small mute">Each station is a phase. The filled line is how far you have travelled.</p><div class="fig map" id="map"></div></div>
  </div></section>
  <section class="band" style="padding-top:0"><div class="wrap">
   <div class="grid">
-   <div class="card stat"><b>${dc}<span style="font-size:.5em"> / 100</span></b><span>sessions completed</span></div>
+   <div class="card stat"><b>${dc}<span style="font-size:.5em"> / ${ALL.length}</span></b><span>sessions completed</span></div>
    <div class="card stat"><b>${streak()}</b><span>day streak</span></div>
    <div class="card stat"><b>${dc}h</b><span>hours of learning logged</span></div>
    <div class="card stat"><b style="font-size:clamp(20px,2.6vw,26px)">${fmt(proj||plan)}</b><span>${proj?"projected finish at your pace":"finish date at 5 sessions a week"}</span></div>
   </div>
+  ${reviewsDue().length?`<div class="card" style="margin-top:16px"><h3>Review due</h3><p class="small mute">Spaced review: retake these quizzes from memory before you start something new.</p><ul>${reviewsDue().map(r=>`<li><a href="#${r.id}" data-rev="${r.id}">${esc(LESSONS[r.id].t)}</a> <span class="small mute">(${r.d}-day review)</span></li>`).join("")}</ul></div>`:""}
   <div class="card" style="margin-top:16px"><h3>Pace: planned vs actual</h3><p class="small mute">Planned is 5 sessions per week from your first completed session. Get above the line to finish early.</p><div class="fig" id="pace" style="min-height:240px"></div></div>
  </div></section>`;
  fig($("#map"),drawMap);fig($("#pace"),(W,H)=>drawPace($("#pace"),W,H,start))}
@@ -438,24 +459,28 @@ function drawMap(W,H){const el=$("#map");if(!el)return;const dc=doneCount();cons
   else s+=`<text x="${x}" y="${i%2?y+34:y-24}" text-anchor="${i===0?"start":i===N-1?"end":"middle"}" font-size="13" font-weight="${here?800:500}" fill="var(--ink)">${esc(lab)}</text>`});
  el.innerHTML=s+"</svg>"}
 
-function drawPace(el,W,H,start){const P={l:34,r:12,t:12,b:26};const weeks=20;
- const x=w=>P.l+(W-P.l-P.r)*w/weeks,y=v=>H-P.b-(H-P.t-P.b)*v/100;
+function drawPace(el,W,H,start){const P={l:34,r:12,t:12,b:26};const weeks=WEEKS.length,TOT=ALL.length;
+ const x=w=>P.l+(W-P.l-P.r)*w/weeks,y=v=>H-P.b-(H-P.t-P.b)*v/TOT;
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Planned versus actual sessions">`;
- [0,25,50,75,100].forEach(v=>s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`);
+ [0,.25,.5,.75,1].map(f=>Math.round(f*TOT)).forEach(v=>s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`);
  const step=W<520?5:2;for(let w=0;w<=weeks;w+=step)s+=`<text x="${x(w)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${w?"wk "+w:"start"}</text>`;
- s+=`<line x1="${x(0)}" y1="${y(0)}" x2="${x(20)}" y2="${y(100)}" stroke="var(--mute)" stroke-dasharray="5 5" stroke-width="2"/>`;
+ s+=`<line x1="${x(0)}" y1="${y(0)}" x2="${x(weeks)}" y2="${y(TOT)}" stroke="var(--mute)" stroke-dasharray="5 5" stroke-width="2"/>`;
  const ds=Object.values(S.done).map(d=>new Date(d)).sort((a,b)=>a-b);
- let pts=[[0,0]];ds.forEach((d,i)=>pts.push([Math.min(20,(d-start)/6048e5),i+1]));
+ let pts=[[0,0]];ds.forEach((d,i)=>pts.push([Math.min(weeks,(d-start)/6048e5),i+1]));
  s+=`<polyline points="${pts.map(p=>x(p[0])+","+y(p[1])).join(" ")}" fill="none" stroke="var(--teal)" stroke-width="3"/>`;
  const last=pts[pts.length-1];s+=`<circle cx="${x(last[0])}" cy="${y(last[1])}" r="5" fill="var(--teal)"/>`;
- s+=`<text x="${x(20)-4}" y="${y(100)+16}" text-anchor="end" font-size="12" fill="var(--mute)">planned</text>`;
+ s+=`<text x="${x(weeks)-4}" y="${y(TOT)+16}" text-anchor="end" font-size="12" fill="var(--mute)">planned</text>`;
  el.innerHTML=s+"</svg>"}
+
+function reviewsDue(){const out=[];S.rev=S.rev||{};const now=Date.now();
+ for(const [id,d] of Object.entries(S.done)){if(!LESSONS[id])continue;const age=(now-new Date(d))/864e5;const step=[1,3,7,21].filter(x=>age>=x).pop();
+  if(step&&(S.rev[id]||0)<step)out.push({id,d:step})}return out}
 
 /* ================= SYLLABUS ================= */
 function renderSyllabus(){
  $("#view").innerHTML=`<section class="band"><div class="wrap">
-  <h1>The full syllabus: 20 weeks, 100 sessions</h1>
-  <p>Built from your reference class (traditional programming through agentic AI, 70% hands-on) and updated to 2026 tools, with an Azure architect's lens. Weeks marked <span class="pill">focus</span> matter most for your chosen path. Week 1 is fully built; later weeks are added as you progress.</p>
+  <h1>The full syllabus: ${WEEKS.length} weeks, ${ALL.length} sessions</h1>
+  <p>Your reference class shaped Week 1 and the 70% hands-on split. The rest follows what 2026 AI engineering roles actually ask for: AI-assisted development, prompt and context engineering, LangChain, LlamaIndex and Semantic Kernel, fine-tuning, RAG, LangGraph, MCP and A2A, multi-agent frameworks, evals with LangSmith and Langfuse, guardrails, cost control and LLMOps, all with an Azure architect's lens. Every week lists the tools you will use. The <a href="#skills">skills map</a> shows where each skill is taught. Weeks marked <span class="pill">focus</span> matter most for your chosen path. Week 1 is fully built, and later weeks are added as you progress.</p>
   <h3 style="margin-top:20px">Highlight weeks for</h3><div class="paths" id="paths"></div>
   <div style="margin-top:22px" id="phases"></div></div></section>`;
  const paint=()=>{
@@ -465,9 +490,28 @@ function renderSyllabus(){
    return `<details class="phase" ${pi===0||ws.some(w=>w[0]===nextUp().w)?"open":""}><summary><h3>Phase ${pi+1}: ${esc(p.t)}</h3><span class="mute small">weeks ${p.w[0]} to ${p.w[1]} · ${d}/${ids.length} done</span></summary>
    ${ws.map(w=>`<div class="week ${w[4].includes(S.path)?"focus":""}"><div class="row" style="justify-content:space-between"><b>Week ${w[0]}: ${esc(w[1])}</b>${w[4].includes(S.path)?'<span class="pill">focus</span>':""}</div>
     <ol>${w[2].map((t,i)=>{const id=`w${w[0]}-d${i+1}`;return `<li><span class="dot ${S.done[id]?"done":""}"></span>${LESSONS[id]?`<a href="#${id}">${esc(t)}</a>`:esc(t)}</li>`}).join("")}</ol>
-    <div class="small mute">Weekly build: ${esc(w[3])}</div></div>`).join("")}</details>`}).join("");
+    <div class="small mute">Weekly build: ${esc(w[3])}</div><div class="small" style="margin-top:4px"><b>Tools:</b> ${esc(w[5])}</div></div>`).join("")}</details>`}).join("");
   document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.path=b.dataset.p;save();paint()})};
  paint()}
+
+/* ================= SKILLS MAP ================= */
+function renderSkills(){const wkDone=w=>ALL.filter(x=>x.w===w).every(x=>S.done[x.id]);
+ const nSk=SKILLS.reduce((a,c)=>a+c[1].length,0);
+ $("#view").innerHTML=`<section class="band"><div class="wrap">
+  <h1>Skills map: ${nSk} skills in ${SKILLS.length} areas</h1>
+  <p>Every skill a 2026 AI engineer or AI architect is expected to have, and the weeks where you learn it. A filled dot means you have finished that week.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">${SKILLS.map(([cat,sk])=>{const got=sk.filter(s=>s[1].every(wkDone)).length;
+   return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(cat)}</h3><span class="pill">${got}/${sk.length}</span></div>
+   <table style="margin-top:8px"><tbody>${sk.map(([n,ws])=>`<tr><td><span class="dot ${ws.every(wkDone)?"done":""}"></span>${esc(n)}</td><td style="text-align:right;white-space:nowrap" class="small">${ws.map(w=>`<a href="#syllabus" title="${esc(WEEKS[w-1][1])}">wk ${w}</a>`).join(", ")}</td></tr>`).join("")}</tbody></table></div>`}).join("")}</div>
+  <h2>How this course teaches</h2>
+  <div class="grid">
+   <div class="card"><h3>Build every week</h3><p class="small">About 70% of each hour is hands-on, and every week ends with a portfolio project.</p></div>
+   <div class="card"><h3>Active recall</h3><p class="small">Every lesson ends with a quiz, and you only read the explanation after you have committed to an answer.</p></div>
+   <div class="card"><h3>Spaced review</h3><p class="small">Finished lessons come back on your Today page 1, 3, 7 and 21 days later for a quick quiz retake.</p></div>
+   <div class="card"><h3>Explain it back</h3><p class="small">Teach the concept to the AI tutor in your own words, and it grades your explanation and fills the gaps.</p></div>
+   <div class="card"><h3>Visual first</h3><p class="small">Each lesson has an animated diagram, slides and an interactive demo, and you can also listen to it.</p></div>
+   <div class="card"><h3>Your domain</h3><p class="small">Labs and tutor examples use Azure and enterprise scenarios, because domain expertise is your edge.</p></div>
+  </div></div></section>`}
 
 /* ================= CAREERS ================= */
 function renderCareers(){
@@ -484,7 +528,7 @@ function renderCareers(){
   <p class="small mute">These are judgment calls from typical job descriptions, not survey data.</p>
   <h2>Pick your focus</h2><div class="paths" id="paths2"></div>
   <p id="pathdesc" style="margin-top:14px"></p>
-  <p class="mute">Not sure yet? Keep AI Solutions Architect as the default and revisit after week 10, when you have built with LLMs. You can ask the tutor inside any lesson to compare paths against your own experience.</p>
+  <p class="mute">Not sure yet? Keep AI Solutions Architect as the default and revisit after week 12, when you have built with LLMs. You can ask the tutor inside any lesson to compare paths against your own experience.</p>
  </div></section>`;
  const paint=()=>{$("#paths2").innerHTML=Object.entries(PATHS).map(([k,p])=>`<button class="path ${S.path===k?"on":""}" data-p="${k}"><b>${esc(p.n)}</b><span class="small mute">${esc(p.d)}</span></button>`).join("");
   $("#pathdesc").textContent="Focus weeks for "+PATHS[S.path].n+": "+WEEKS.filter(w=>w[4].includes(S.path)).map(w=>w[0]).join(", ")+".";
@@ -535,7 +579,8 @@ function renderQuiz(id,L){const box=$("#qz");box.innerHTML=L.quiz.map((q,i)=>`<d
  $("#qcheck").onclick=()=>{let sc=0;L.quiz.forEach((q,i)=>{const v=box.querySelector(`input[name=q${i}]:checked`);const fb=$("#fb"+i);
   if(!v){fb.innerHTML='<span class="mute">Pick an answer.</span>';return}const ok=+v.value===q[2];if(ok)sc++;
   fb.innerHTML=`<span class="${ok?"ok":"bad"}">${ok?"Correct.":"Not quite."}</span> ${esc(q[3])}`});
-  $("#qscore").textContent=`Score: ${sc} of ${L.quiz.length}`;S.quiz[id]=Math.max(S.quiz[id]||0,sc);save()};
+  $("#qscore").textContent=`Score: ${sc} of ${L.quiz.length}`;S.quiz[id]=Math.max(S.quiz[id]||0,sc);
+  if(S.done[id]){S.rev=S.rev||{};const age=(Date.now()-new Date(S.done[id]))/864e5;const st=[1,3,7,21].filter(x=>age>=x).pop();if(st)S.rev[id]=st}save()};
  if(S.quiz[id]!=null)$("#qscore").textContent=`Best score so far: ${S.quiz[id]} of ${L.quiz.length}`}
 
 /* ================= TUTOR (sample) ================= */
@@ -544,7 +589,7 @@ function renderTutor(id,L){const box=$("#tut");
  if(!sampleFn){box.innerHTML=`<p class="mute">The live tutor needs Claude, which is available when you open this page inside Claude while signed in. Meanwhile, paste any question plus the lesson title into your AI assistant.</p>`;return}
  const hist=[];
  box.innerHTML=`<p class="small mute">The tutor knows this lesson and that you are an Azure architect on the ${esc(PATHS[S.path].n)} path.</p>
-  <div class="chips">${["Explain this like I'm new to it","Give me an Azure real-world example","Quiz me with 3 harder questions","How does this matter for my career path?"].map(c=>`<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+  <div class="chips">${["Explain this like I'm new to it","Give me an Azure real-world example","Quiz me with 3 harder questions","I will explain this concept back to you. Ask me to start, then grade my explanation and fill the gaps","How does this matter for my career path?"].map(c=>`<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>
   <div class="chat" id="chat" aria-live="polite"></div>
   <form class="row" id="tf" style="margin-top:10px"><input type="text" id="tq" placeholder="Ask anything about this lesson" autocomplete="off"><button class="btn teal">Ask</button></form><p class="small bad" id="terr"></p>`;
  const chat=$("#chat");let ctrl=null;
@@ -696,7 +741,7 @@ const INTER={
   const timer=setTimeout(()=>{},10000);
   try{const snap=await dbDoc.get();clearTimeout(timer);
    if(snap.exists){const r=snap.data()||{};
-    const merged={done:Object.assign({},r.done||{},S.done),notes:Object.assign({},S.notes,r.notes||{}),quiz:Object.assign({},S.quiz,r.quiz||{}),path:r.path||S.path,start:[r.start,S.start].filter(Boolean).sort()[0]||null};S=merged;}
+    const merged={done:Object.assign({},r.done||{},S.done),notes:Object.assign({},S.notes,r.notes||{}),quiz:Object.assign({},S.quiz,r.quiz||{}),path:r.path||S.path,rev:Object.assign({},r.rev||{},S.rev||{}),start:[r.start,S.start].filter(Boolean).sort()[0]||null};S=merged;}
    save();$("#syncnote").textContent="Progress syncs to your Claude account across devices.";route()}catch(e){clearTimeout(timer)}}}
  if(sm||tts){const h=(location.hash||"").slice(1);if(LESSONS[h])route()}
 }catch(e){}})();
