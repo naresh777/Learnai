@@ -10,6 +10,7 @@ The whole site is one static file, `site/index.html`. No build step.
 - **Syllabus**: all 120 sessions, each week with a build project and the tools you'll use.
 - **Skills map**: 69 skills in 13 areas, linked to the weeks that teach them. Pick a career path to highlight its focus weeks.
 - **Career paths**: AI Solutions Architect (Azure), AI Agent Engineer, Forward Deployed Engineer, AI Platform / LLMOps Engineer, AI Governance & Security.
+- **Open models**: recommended open-weight models by task and hardware, and ways to run them. Labs default to free local models via Ollama.
 - **Lessons** (Week 1 built so far): concept, animated diagram, slide deck, interactive demo, step-by-step lab with copyable code, quiz, notes, and video/reading links. Finished lessons come back for spaced review after 1, 3, 7 and 21 days.
 
 When opened as a Claude artifact, the page also has a live AI tutor, spoken narration, and progress synced to your Claude account. When hosted anywhere else, those three features hide themselves and progress is kept in your browser's local storage.
