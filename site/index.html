@@ -97,6 +97,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   <a href="#careers" id="nav-careers">Career paths</a>
   <a href="#models" id="nav-models">Open models</a>
   <a href="#costs" id="nav-costs">Costs</a>
+  <a href="#settings" id="nav-settings">Settings</a>
 </header>
 
 <main id="view"></main>
@@ -471,7 +472,7 @@ let cleanup=[];
 function route(){cleanup.forEach(f=>f());cleanup=[];stopTalk();
  const h=(location.hash||"#today").slice(1);
  document.querySelectorAll("header.top a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h));
- if(LESSONS[h])renderLesson(h);else if(h==="syllabus")renderSyllabus();else if(h==="careers")renderCareers();else if(h==="skills")renderSkills();else if(h==="costs")renderCosts();else if(h==="models")renderModels();else renderToday();
+ if(LESSONS[h])renderLesson(h);else if(h==="syllabus")renderSyllabus();else if(h==="careers")renderCareers();else if(h==="skills")renderSkills();else if(h==="costs")renderCosts();else if(h==="models")renderModels();else if(h==="settings")renderSettings();else renderToday();
  window.scrollTo(0,0)}
 addEventListener("hashchange",route);
 
@@ -780,8 +781,9 @@ function renderLesson(id){const L=LESSONS[id];const meta=ALL.find(x=>x.id===id);
    <button class="btn teal" id="done">${S.done[id]?"Completed: mark as not done":"Mark session complete"}</button>
    ${next&&LESSONS[next.id]?`<a class="btn ghost" href="#${next.id}">Next session</a>`:`<a class="btn ghost" href="#today">Back to today</a>`}
   </div></div></section>`;
- L.lab.code.forEach(([l,cid],i)=>$("#pre-"+i).textContent=document.getElementById(cid).textContent.replace(/^\n/,""));
- document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent.trim());b.textContent="Copied"}catch(e){b.textContent="Select and copy"}setTimeout(()=>b.textContent="Copy",1800)});
+ L.lab.code.forEach(([l,cid],i)=>{let t=document.getElementById(cid).textContent.replace(/^\n/,"");if(cid==="code-w1d5c"){const lab=(S.ai&&S.ai.lab)||"ollama";if(lab!=="ollama"&&PROV[lab].kind==="oai")t=t.replace('client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")\nMODEL = "qwen3:8b"',labConfigCode(lab))}$("#pre-"+i).textContent=t});
+ if(id==="w1-d5"){const lab=(S.ai&&S.ai.lab)||"ollama";const n=document.createElement("p");n.className="small";n.innerHTML='Lab model: <b>'+esc(PROV[lab].n)+'</b>. <a href="#settings">Change it in Settings</a> and the code below updates.';$("#pre-0").previousElementSibling.before(n)}
+ document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".codehead").nextElementSibling.textContent.trim());b.textContent="Copied"}catch(e){b.textContent="Select and copy"}setTimeout(()=>b.textContent="Copy",1800)});
  const deck=$("#deck"),sc=$("#sc");const cur=()=>Math.round(deck.scrollLeft/deck.clientWidth);
  const go=d=>{const i=Math.max(0,Math.min(L.slides.length-1,cur()+d));deck.children[i].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"})};
  $("#sp").onclick=()=>go(-1);$("#sn").onclick=()=>go(1);deck.onkeydown=e=>{if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)};
@@ -801,36 +803,119 @@ function renderQuiz(id,L){const box=$("#qz");box.innerHTML=L.quiz.map((q,i)=>`<d
 
 /* ================= TUTOR (sample) ================= */
 let sampleFn=null,ttsApi=null;
-function renderTutor(id,L){const box=$("#tut");
- if(!sampleFn){box.innerHTML=`<p class="mute">The live tutor needs Claude, which is available when you open this page inside Claude while signed in. Meanwhile, paste any question plus the lesson title into your AI assistant.</p>`;return}
- const hist=[];
- box.innerHTML=`<p class="small mute">The tutor knows this lesson and that you are an Azure architect on the ${esc(PATHS[S.path].n)} path.</p>
-  <div class="chips">${["Explain this like I'm new to it","Give me an Azure real-world example","Quiz me with 3 harder questions","I will explain this concept back to you. Ask me to start, then grade my explanation and fill the gaps","How does this matter for my career path?"].map(c=>`<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+/* ================= AI PROVIDERS ================= */
+const PROV={
+ "claude-app":{n:"Claude, inside the Claude app (your subscription)",kind:"sample",tutor:"claude",lab:false},
+ "ollama":{n:"Ollama, local open models (free)",kind:"oai",base:"http://localhost:11434/v1",model:"qwen3:8b",env:"",keyless:true,tutor:"pages",lab:true},
+ "claude-api":{n:"Claude API key (pay as you go)",kind:"anthropic",model:"claude-opus-5-5",env:"ANTHROPIC_API_KEY",tutor:"pages",lab:true},
+ "openai":{n:"OpenAI API key",kind:"oai",base:"https://api.openai.com/v1",model:"gpt-5-mini",env:"OPENAI_API_KEY",tutor:"pages",lab:true},
+ "groq":{n:"Groq (free tier, hosted open models)",kind:"oai",base:"https://api.groq.com/openai/v1",model:"openai/gpt-oss-20b",env:"GROQ_API_KEY",tutor:"pages",lab:true},
+ "github":{n:"GitHub Models (free with a GitHub account)",kind:"oai",base:"https://models.github.ai/inference",model:"openai/gpt-4.1-mini",env:"GITHUB_TOKEN",tutor:"maybe",lab:true},
+ "azure":{n:"Azure AI Foundry / Azure OpenAI",kind:"oai",base:"https://YOUR-RESOURCE.openai.azure.com/openai/v1",model:"your-deployment-name",env:"AZURE_OPENAI_API_KEY",tutor:"labs",lab:true}
+};
+const SECRET=KEY+"-keys";let SK={};try{SK=JSON.parse(localStorage.getItem(SECRET)||"{}")}catch(e){}
+const saveSK=()=>{try{localStorage.setItem(SECRET,JSON.stringify(SK))}catch(e){}};
+const aiCfg=()=>{S.ai=S.ai||{};const id=S.ai.tutor||(sampleFn?"claude-app":"ollama");const p=PROV[id];
+ return {id,p,base:(S.ai.base&&S.ai.base[id])||p.base,model:(S.ai.model&&S.ai.model[id])||p.model,key:SK[id]||""}};
+async function callAI(msgs,sys,onText,signal){const c=aiCfg();
+ if(c.p.kind==="sample"){if(!sampleFn)throw {msg:"Claude is only available when this page is open inside the Claude app. Pick another tutor in Settings."};
+  const input=msgs.map((m,i)=>i===0?{role:"user",content:sys+"\n\nLearner's question: "+m.content}:m);
+  const r=await sampleFn(input,{cache:false,signal,onText:({text})=>onText(text)});return r.text}
+ if(!c.p.keyless&&!c.key)throw {msg:"Add your API key for "+c.p.n+" in Settings."};
+ try{
+  if(c.p.kind==="anthropic"){const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal,headers:{"content-type":"application/json","x-api-key":c.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:c.model,max_tokens:2000,system:sys,messages:msgs})});
+   const j=await r.json();if(!r.ok)throw {msg:"Claude API error: "+((j.error&&j.error.message)||r.status)};if(j.stop_reason==="refusal")throw {msg:"The model declined to answer that."};
+   return (j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("")}
+  const h={"content-type":"application/json"};if(!c.p.keyless)h.authorization="Bearer "+c.key;
+  if(c.id==="azure")h["api-key"]=c.key;
+  const r=await fetch(c.base.replace(/\/$/,"")+"/chat/completions",{method:"POST",signal,headers:h,body:JSON.stringify({model:c.model,messages:[{role:"system",content:sys},...msgs]})});
+  const j=await r.json();if(!r.ok)throw {msg:"Provider error: "+((j.error&&(j.error.message||j.error))||r.status)};
+  return String(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").replace(/<think>[\s\S]*?<\/think>/g,"").trim()}
+ catch(e){if(e&&e.msg)throw e;if(e&&e.name==="AbortError")throw e;
+  throw {msg:inClaude()?"This provider can't be reached from inside the Claude app, which blocks outside connections. Use Claude here, or open your GitHub Pages copy to use "+c.p.n+".":c.id==="ollama"?"Can't reach Ollama. Make sure it is running and allows this site: set OLLAMA_ORIGINS to this page's address (see Settings).":"Couldn't reach "+c.p.n+". It may block requests from web pages (CORS). It still works in your Python labs."}}}
+const inClaude=()=>!!(window.claude&&window.claude.use);
+
+function renderTutor(id,L){const box=$("#tut");const c=aiCfg();const hist=[];
+ box.innerHTML=`<p class="small mute">Tutor model: <b>${esc(c.p.n)}</b>${c.p.kind!=="sample"?" · "+esc(c.model):""}. <a href="#settings">Change</a>. It knows this lesson and that you are an Azure architect on the ${esc(PATHS[S.path].n)} path.</p>
+  <div class="chips">${["Explain this like I'm new to it","Give me an Azure real-world example","Quiz me with 3 harder questions","I will explain this concept back to you. Ask me to start, then grade my explanation and fill the gaps","How does this matter for my career path?"].map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
   <div class="chat" id="chat" aria-live="polite"></div>
   <form class="row" id="tf" style="margin-top:10px"><input type="text" id="tq" placeholder="Ask anything about this lesson" autocomplete="off"><button class="btn teal">Ask</button></form><p class="small bad" id="terr"></p>`;
  const chat=$("#chat");let ctrl=null;
  const add=(r,t)=>{const d=document.createElement("div");d.className="msg "+r;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d};
  const ask=async q=>{if(!q.trim())return;$("#terr").textContent="";add("u",q);const a=add("a","Thinking...");
   const sys=`You are a patient, expert AI tutor in a self-paced course. The learner is an experienced Azure cloud architect. Course lesson: "${L.t}". Lesson summary: ${L.body.replace(/<[^>]+>/g," ")} Answer clearly in plain text (no markdown headings), under 220 words unless asked for more, use Azure examples where natural, and end with one short question that checks understanding. Their career focus: ${PATHS[S.path].n}.`;
-  const input=hist.length?[...hist,{role:"user",content:q}]:[{role:"user",content:sys+"\n\nLearner's question: "+q}];
-  if(!hist.length)input[0].content=sys+"\n\nLearner's question: "+q;
-  ctrl?.abort();ctrl=new AbortController();
-  try{const r=await sampleFn(input,{cache:false,signal:ctrl.signal,onText:({text})=>{a.textContent=text;chat.scrollTop=chat.scrollHeight}});
-   a.textContent=r.text;hist.push(input[input.length-1],{role:"assistant",content:r.text})}
-  catch(e){a.remove();$("#terr").textContent=e&&e.code==="rate_limited"?"The tutor is busy. Wait a minute and try again.":e&&e.code==="not_granted"?"The tutor is turned off for this page.":"The tutor could not answer just now."}};
+  const msgs=[...hist,{role:"user",content:q}];ctrl?.abort();ctrl=new AbortController();
+  try{const t=await callAI(msgs,sys,txt=>{a.textContent=txt;chat.scrollTop=chat.scrollHeight},ctrl.signal);a.textContent=t;hist.push({role:"user",content:q},{role:"assistant",content:t})}
+  catch(e){a.remove();if(e&&e.name==="AbortError")return;$("#terr").textContent=(e&&e.msg)||(e&&e.code==="rate_limited"?"The tutor is busy. Wait a minute and try again.":"The tutor could not answer just now.")}};
  box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>ask(b.dataset.q));
  $("#tf").onsubmit=e=>{e.preventDefault();const q=$("#tq").value;$("#tq").value="";ask(q)};
  cleanup.push(()=>ctrl?.abort())}
 
-/* ================= NARRATION (tts) ================= */
+/* ================= NARRATION (Claude voice, else browser voice) ================= */
 let talking=null;
-function stopTalk(){if(ttsApi&&talking){try{ttsApi.stop()}catch(e){}}talking=null}
+function stopTalk(){try{if(ttsApi&&talking)ttsApi.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}talking=null}
 async function talk(lines,btn){
- if(!ttsApi){btn.textContent="Narration needs the Claude app";btn.disabled=true;return}
  if(talking){stopTalk();btn.textContent="Listen to this lesson";return}
  talking=btn;btn.textContent="Stop narration";
- try{await ttsApi.speak(lines.map(t=>({text:t})))}catch(e){}
+ if(ttsApi){try{await ttsApi.speak(lines.map(t=>({text:t})))}catch(e){}}
+ else if(window.speechSynthesis){await new Promise(res=>{const u=new SpeechSynthesisUtterance(lines.join(" "));u.rate=1;u.onend=res;u.onerror=res;speechSynthesis.speak(u)})}
+ else{btn.textContent="Narration isn't available in this browser";btn.disabled=true;talking=null;return}
  if(talking===btn){talking=null;btn.textContent="Listen to this lesson"}}
+
+/* ================= SETTINGS ================= */
+function labConfigCode(id){const p=PROV[id]||PROV.ollama;
+ if(p.kind==="anthropic")return "# You chose Claude: use agent.py (the third block) instead of agent_local.py.";
+ if(id==="ollama")return 'client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")\nMODEL = "qwen3:8b"';
+ return `import os\nclient = OpenAI(base_url="${p.base}", api_key=os.environ["${p.env}"])\nMODEL = "${p.model}"`}
+function renderSettings(){S.ai=S.ai||{};S.ai.base=S.ai.base||{};S.ai.model=S.ai.model||{};
+ $("#view").innerHTML=`<section class="band"><div class="wrap col">
+  <h1>Settings: choose your AI models</h1>
+  <p>You can use Claude, free local open models, or any provider you have a key for. Pick separately for the in-page tutor and for your Python labs.</p>
+  <div class="card"><h3>Tutor model</h3>
+   <select id="st-t">${Object.entries(PROV).map(([k,p])=>`<option value="${k}">${esc(p.n)}</option>`).join("")}</select>
+   <div id="st-fields" style="margin-top:12px"></div><p class="small" id="st-note"></p>
+   <div class="row"><button class="btn teal" id="st-test">Test the tutor connection</button><span id="st-res" class="small"></span></div></div>
+  <div class="card" style="margin-top:16px"><h3>Lab model</h3><p class="small mute">The lab code updates to match. Your keys go in environment variables on your machine, never in the code.</p>
+   <select id="st-l">${Object.entries(PROV).filter(([k,p])=>p.lab).map(([k,p])=>`<option value="${k}">${esc(p.n)}</option>`).join("")}</select>
+   <div class="codehead" style="margin-top:12px"><span>Lines to use in agent_local.py</span></div><pre id="st-code"></pre></div>
+  <h2 id="nosub">What works without a Claude subscription</h2>
+  <p>The course itself never needs a subscription. Only three conveniences come from opening the page inside Claude, and each has a free replacement. Your permanent copy is the GitHub Pages site built from your repo.</p>
+  <table class="stack"><thead><tr><th>Feature</th><th>Inside Claude (subscription)</th><th>Without it (GitHub Pages copy)</th></tr></thead><tbody>
+   <tr><td><b>Lessons, visuals, slides, demos, quizzes</b></td><td>Works</td><td>Works, same page</td></tr>
+   <tr><td><b>Labs</b></td><td>Not tied to Claude</td><td>Works. Default is free Ollama; Groq, GitHub Models and Azure also work. The Claude API is billed separately from a Claude subscription.</td></tr>
+   <tr><td><b>AI tutor</b></td><td>Claude, included in your plan</td><td>Choose Ollama (free, local), Claude API, OpenAI or Groq above. Azure OpenAI and GitHub Models usually block browser calls, so use them in labs.</td></tr>
+   <tr><td><b>Narration</b></td><td>Claude voice</td><td>Your browser's built-in voice, automatically</td></tr>
+   <tr><td><b>Progress, notes, quiz scores</b></td><td>Synced to your Claude account across devices</td><td>Saved in that browser only. Use Export and Import below to move them.</td></tr>
+   <tr><td><b>Streak, pace chart, spaced review</b></td><td>Works</td><td>Works (from the saved progress)</td></tr>
+   <tr><td><b>Week 3 vibe-coding tools</b></td><td>Claude Code comes with Claude Pro or Max</td><td>GitHub Copilot Free, Cursor Hobby, or open-source agents (Aider, Cline, Continue) running on Ollama</td></tr>
+   <tr><td><b>This Claude-hosted page</b></td><td>Available</td><td>May not open without an account, so export your progress first and use the GitHub Pages copy</td></tr>
+  </tbody></table>
+  <h2>Move your progress</h2>
+  <div class="card"><div class="row"><button class="btn" id="ex">Copy my progress</button><span id="exr" class="small"></span></div>
+   <p class="small mute" style="margin-top:10px">To import, paste progress copied from the other copy of the course, then press Import. Imported sessions and notes merge with what is here.</p>
+   <textarea id="imt" placeholder="Paste progress here"></textarea><div class="row" style="margin-top:8px"><button class="btn ghost" id="im">Import</button><span id="imr" class="small"></span></div></div>
+  <h2>Using Ollama for the tutor</h2>
+  <p>Browsers only let a web page talk to Ollama if Ollama allows that site. Start Ollama with your GitHub Pages address allowed, for example:</p>
+  <div class="codehead"><span>Terminal</span></div><pre>OLLAMA_ORIGINS="https://naresh777.github.io" ollama serve</pre>
+  <p class="small mute">On Windows, set OLLAMA_ORIGINS as a user environment variable and restart Ollama. API keys you enter here stay in this browser's storage on this device only and are never synced. Use keys with low spending limits.</p>
+ </div></section>`;
+ const t=$("#st-t");t.value=aiCfg().id;
+ const fields=()=>{const id=t.value,p=PROV[id];S.ai.tutor=id;save();
+  const note={claude:"Works only when this page is open inside the Claude app.",pages:inClaude()?"Inside the Claude app, outside connections are blocked. This option works on your GitHub Pages copy.":"Works from this page.",maybe:"May be blocked from web pages. If the test fails, use it for labs only.",labs:"Azure blocks browser calls by default. Use it for labs, or for the tutor only if you enable CORS on your resource."}[p.tutor];
+  $("#st-note").textContent=note;
+  $("#st-fields").innerHTML=p.kind==="sample"?"":`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">
+   ${p.kind==="oai"?`<label class="small">Base URL<input type="text" id="sf-b" value="${esc(aiCfg().base)}"></label>`:""}
+   <label class="small">Model<input type="text" id="sf-m" value="${esc(aiCfg().model)}"></label>
+   ${p.keyless?"":`<label class="small">API key (kept on this device)<input type="text" id="sf-k" value="${esc(SK[id]||"")}" autocomplete="off" style="-webkit-text-security:disc"></label>`}</div>`;
+  const b=$("#sf-b"),m=$("#sf-m"),k=$("#sf-k");
+  if(b)b.onchange=()=>{S.ai.base[id]=b.value.trim();save()};if(m)m.onchange=()=>{S.ai.model[id]=m.value.trim();save()};if(k)k.onchange=()=>{SK[id]=k.value.trim();saveSK()}};
+ t.onchange=fields;fields();
+ $("#st-test").onclick=async()=>{$("#st-res").textContent="Testing...";try{const r=await callAI([{role:"user",content:"Reply with the words: connection works."}],"You are a test endpoint.",()=>{});$("#st-res").innerHTML='<span class="ok">Works:</span> '+esc(r.slice(0,80))}catch(e){$("#st-res").innerHTML='<span class="bad">'+esc((e&&e.msg)||"Failed")+"</span>"}};
+ const l=$("#st-l");l.value=S.ai.lab||"ollama";const lc=()=>{S.ai.lab=l.value;save();$("#st-code").textContent=labConfigCode(l.value)};l.onchange=lc;lc();
+ $("#ex").onclick=async()=>{const data=JSON.stringify({learnai:1,done:S.done,notes:S.notes,quiz:S.quiz,rev:S.rev||{},path:S.path,start:S.start});try{await navigator.clipboard.writeText(data);$("#exr").textContent="Copied. Paste it into the other copy's Import box."}catch(e){$("#imt").value=data;$("#exr").textContent="Copy blocked: your progress is in the box below, select it and copy."}};
+ $("#im").onclick=()=>{try{const r=JSON.parse($("#imt").value);if(!r||!r.learnai)throw 0;
+  S.done=Object.assign({},r.done||{},S.done);S.notes=Object.assign({},r.notes||{},S.notes);S.quiz=Object.assign({},r.quiz||{},S.quiz);S.rev=Object.assign({},r.rev||{},S.rev||{});if(r.start&&(!S.start||r.start<S.start))S.start=r.start;save();
+  $("#imr").innerHTML='<span class="ok">Imported '+Object.keys(r.done||{}).length+" completed sessions.</span>"}catch(e){$("#imr").innerHTML='<span class="bad">That doesn\'t look like copied progress.</span>'}}}
 
 /* ================= VISUALS ================= */
 const VIS={
@@ -957,7 +1042,7 @@ const INTER={
   const timer=setTimeout(()=>{},10000);
   try{const snap=await dbDoc.get();clearTimeout(timer);
    if(snap.exists){const r=snap.data()||{};
-    const merged={done:Object.assign({},r.done||{},S.done),notes:Object.assign({},S.notes,r.notes||{}),quiz:Object.assign({},S.quiz,r.quiz||{}),path:r.path||S.path,rev:Object.assign({},r.rev||{},S.rev||{}),start:[r.start,S.start].filter(Boolean).sort()[0]||null};S=merged;}
+    const merged={done:Object.assign({},r.done||{},S.done),notes:Object.assign({},S.notes,r.notes||{}),quiz:Object.assign({},S.quiz,r.quiz||{}),path:r.path||S.path,ai:Object.assign({},r.ai||{},S.ai||{}),rev:Object.assign({},r.rev||{},S.rev||{}),start:[r.start,S.start].filter(Boolean).sort()[0]||null};S=merged;}
    save();$("#syncnote").textContent="Progress syncs to your Claude account across devices.";route()}catch(e){clearTimeout(timer)}}}
  if(sm||tts){const h=(location.hash||"").slice(1);if(LESSONS[h])route()}
 }catch(e){}})();
