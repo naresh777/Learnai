@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learnai Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient, expert tutor; calm newspaper-explainer clarity, no hype.
+   IDEA: a transit map of your career line, from "Rules" station to "Agents" terminus; each lesson is a stop.
+   PICTURE: the route map up top with your position on it; every lesson draws its mechanism working, large.
+   COLOUR and TYPE: pale pink ground, ink, teal for progress, claret for the accent; Libre Franklin 800 + 400.
+   LAYOUT: Today view = route map, next stop, pace; lesson view = one calm column with full-width figures. */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fff5f1,#271d19);--ink:light-dark(#1a1817,#f6ebe6);--mute:light-dark(#5e5450,#bfaea7);--line:light-dark(#e7c6bc,#45352f);--teal:light-dark(#0d7680,#3fb2bb);--claret:light-dark(#990f3d,#ef6b93);--tealbg:light-dark(#d3ebe9,#173a3c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(23px,3vw,30px);margin-top:1.4em}h3{font-size:19px}
+p{margin:.5em 0 .9em;max-width:70ch}a{color:var(--teal)}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:340px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+header.top{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px max(5vw,16px)}
+header.top b{font-weight:800;font-size:18px;margin-right:auto}
+header.top a{color:var(--bg);text-decoration:none;padding:8px 4px;font-weight:600;font-size:15px}
+header.top a.on{box-shadow:inset 0 -3px 0 var(--claret)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px "Libre Franklin",sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink)}.btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--claret);outline-offset:2px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.stat b{display:block;font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1}.stat span{color:var(--mute);font-size:14px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.hero{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.map{min-height:220px}@media(max-width:559px){.map{min-height:300px}}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--tealbg);color:var(--teal)}
+.pill.c{background:color-mix(in srgb,var(--claret) 15%,transparent);color:var(--claret)}
+details.phase{border-top:1px solid var(--line);padding:6px 0}
+details.phase>summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:10px 0;min-height:44px}
+details.phase>summary h3{margin:0}
+.week{margin:6px 0 16px;padding:14px 16px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.week.focus{border-color:var(--teal);box-shadow:inset 4px 0 0 var(--teal)}
+.week ol{margin:8px 0 6px;padding-left:22px}.week li{padding:3px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--mute);margin-right:6px;vertical-align:middle}
+.dot.done{background:var(--teal);border-color:var(--teal)}
+.paths{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.path{text-align:left;cursor:pointer;border:2px solid var(--line);background:var(--paper);border-radius:10px;padding:12px 14px;color:var(--ink);font:inherit;min-height:44px}
+.path.on{border-color:var(--teal);background:var(--tealbg)}.path b{display:block}
+/* lesson */
+.lhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;max-width:420px;margin:8px 0}
+.split i{display:block}
+.col{max-width:860px;margin:0 auto}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:6px;scrollbar-width:thin}
+.slide{flex:0 0 100%;scroll-snap-align:start;background:var(--ink);color:var(--bg);border-radius:14px;padding:clamp(22px,4vw,44px);min-height:280px;display:flex;flex-direction:column;justify-content:center}
+.slide h3{font-size:clamp(24px,3.4vw,34px);color:var(--bg)}.slide p,.slide li{font-size:17px;max-width:60ch}.slide .n{font-size:13px;opacity:.7}
+.deckbar{display:flex;gap:10px;align-items:center;margin-top:10px}
+.codehead{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:var(--bg);padding:6px 6px 6px 14px;border-radius:10px 10px 0 0;font-size:14px}
+.codehead .btn{min-height:36px;padding:0 12px;background:var(--bg);color:var(--ink);border-color:var(--bg)}
+pre{margin:0 0 18px;background:light-dark(#2a2421,#120d0b);color:#f6ebe6;padding:14px;border-radius:0 0 10px 10px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.steps{counter-reset:s;list-style:none;padding:0}.steps li{counter-increment:s;position:relative;padding:4px 0 10px 40px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.q{margin:14px 0;padding:14px 16px}.q label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;min-height:36px}
+.q input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--teal)}
+.fb{font-size:15px;margin-top:6px}.ok{color:var(--teal);font-weight:600}.bad{color:var(--claret);font-weight:600}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:460px;overflow-y:auto;padding:4px}
+.msg{padding:10px 14px;border-radius:12px;max-width:90%;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--tealbg)}.msg.a{align-self:flex-start;background:var(--paper);border:1px solid var(--line)}
+input[type=text],textarea,select{font:16px "Libre Franklin",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);width:100%}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>input{flex:1 1 220px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:8px 14px;font:14px "Libre Franklin",sans-serif;cursor:pointer;min-height:40px}
+.chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.bar{display:grid;grid-template-columns:minmax(70px,9em) 1fr 4.2em;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.bar .t{height:22px;background:var(--line);border-radius:4px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--teal);transition:width .4s}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.toc{display:flex;gap:16px;flex-wrap:nowrap;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:10px}
+.toc a{flex:none;text-decoration:none;font-weight:600}
+@media(min-width:900px){.toc{position:sticky;top:52px;background:var(--bg);z-index:3}}
+.era{cursor:pointer}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em 1fr 3.6em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <b>Learnai Academy</b>
+  <a href="#today" id="nav-today">Today</a>
+  <a href="#syllabus" id="nav-syllabus">Syllabus</a>
+  <a href="#careers" id="nav-careers">Career paths</a>
+</header>
+
+<main id="view"></main>
+
+<footer class="band small mute"><div class="wrap">Your own AI academy: 20 weeks, 100 one-hour sessions, about 30% theory and 70% hands-on. <span id="syncnote">Progress is saved in this browser.</span></div></footer>
+
+<!-- ===== Lab code (plain text, rendered with textContent) ===== -->
+<script type="text/plain" id="code-w1d1">
+# No install needed today. Open any AI assistant (Claude, Copilot, ChatGPT)
+# and paste this prompt. Compare the answer with the era explorer above.
+
+I am an Azure architect starting an AI learning journey.
+1. Explain, in 6 short bullet points, how we got from rule-based programs
+   to big data, machine learning, deep learning, generative AI and agents.
+2. For each era, name one Azure service that represents it.
+3. End with the one skill from each era that still matters in 2026.
+</script>
+<script type="text/plain" id="code-w1d2a">
+# spam_rules.py : the "traditional programming" way
+messages = [
+    ("WIN a FREE cruise, reply YES now", 1),
+    ("Urgent: your account is locked, verify at bit.ly/x", 1),
+    ("Claim your prize before midnight", 1),
+    ("Earn $500/day from home, no experience", 1),
+    ("Can we move our 1:1 to Thursday?", 0),
+    ("Here is the free trial license key you asked for", 0),
+    ("Did you win the hackathon? Congrats!", 0),
+    ("Please verify the deployment logs before release", 0),
+]
+
+SPAM_WORDS = ["free", "win", "prize", "urgent", "verify"]   # the human-written rules
+
+def is_spam(text: str) -> int:
+    t = text.lower()
+    return int(any(word in t for word in SPAM_WORDS))
+
+correct = 0
+for text, label in messages:
+    guess = is_spam(text)
+    correct += guess == label
+    print(f"{'OK ' if guess == label else 'BAD'}  guess={guess} real={label}  {text}")
+print(f"Accuracy: {correct}/{len(messages)}")
+</script>
+<script type="text/plain" id="code-w1d2b">
+# spam_ml.py : the "machine learning" way (uv add scikit-learn)
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import make_pipeline
+
+texts = [t for t, _ in messages]      # reuse the list from spam_rules.py
+labels = [y for _, y in messages]
+
+model = make_pipeline(CountVectorizer(), MultinomialNB())
+model.fit(texts, labels)               # data + answers in, rules out
+
+print(model.predict(["Free pizza in the office at noon",
+                     "You have won a prize, verify your card now"]))
+</script>
+<script type="text/plain" id="code-w1d3">
+# big_data_taste.py   (uv add numpy pandas pyarrow duckdb)
+import numpy as np, pandas as pd, duckdb
+
+rng = np.random.default_rng(7)
+n = 1_000_000                                  # one million IoT readings
+df = pd.DataFrame({
+    "ts": pd.date_range("2026-01-01", periods=n, freq="s"),
+    "device": rng.integers(1, 501, n),         # 500 sensors
+    "temp_c": rng.normal(22, 4, n).round(2),
+})
+df.to_parquet("sensors.parquet")              # columnar file, like a lakehouse
+
+print(duckdb.sql("""
+    SELECT device, round(avg(temp_c), 2) AS avg_temp, max(temp_c) AS peak
+    FROM 'sensors.parquet'
+    GROUP BY device ORDER BY peak DESC LIMIT 5
+"""))
+</script>
+<script type="text/plain" id="code-w1d4">
+# first_models.py   (uv add scikit-learn)
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import accuracy_score
+
+X, y = load_iris(return_X_y=True)             # 150 flowers, 4 measurements each
+X_tr, X_te, y_tr, y_te = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y)
+
+models = {
+    "Logistic regression (classic ML)": LogisticRegression(max_iter=1000),
+    "Neural network, 2 hidden layers (deep-learning style)":
+        MLPClassifier(hidden_layer_sizes=(16, 16), max_iter=2000, random_state=42),
+}
+for name, model in models.items():
+    model.fit(X_tr, y_tr)                      # learn from data
+    acc = accuracy_score(y_te, model.predict(X_te))   # test on unseen data
+    print(f"{name}: {acc:.0%}")
+</script>
+<script type="text/plain" id="code-w1d5a">
+# One-time setup (macOS/Linux; on Windows use PowerShell equivalents)
+curl -LsSf https://astral.sh/uv/install.sh | sh     # fast Python project manager
+uv init ai-academy && cd ai-academy
+uv add anthropic
+export ANTHROPIC_API_KEY="sk-ant-..."                 # from console.anthropic.com
+# Azure route: Claude models are also offered in Microsoft Foundry.
+</script>
+<script type="text/plain" id="code-w1d5b">
+# agent.py : a real agent loop from scratch, no framework
+import datetime
+import anthropic
+
+client = anthropic.Anthropic()
+
+tools = [
+    {"name": "get_time",
+     "description": "Return the current local date and time in ISO format.",
+     "input_schema": {"type": "object", "properties": {}, "required": []}},
+    {"name": "calculate",
+     "description": "Evaluate a basic arithmetic expression such as '23*7+1'.",
+     "input_schema": {"type": "object",
+                      "properties": {"expression": {"type": "string"}},
+                      "required": ["expression"]}},
+]
+
+def run_tool(name: str, args: dict) -> str:
+    if name == "get_time":
+        return datetime.datetime.now().isoformat()
+    if name == "calculate":
+        expr = args["expression"]
+        if not set(expr) <= set("0123456789+-*/(). "):
+            return "error: only basic arithmetic is allowed"
+        return str(eval(expr))          # fine for a lab; never eval untrusted input in production
+    return f"error: unknown tool {name}"
+
+messages = [{"role": "user",
+             "content": "How many days are left until 31 December this year? Then multiply that by 24."}]
+
+while True:                                         # the agent loop
+    resp = client.messages.create(
+        model="claude-opus-5-5", max_tokens=4096,
+        tools=tools, messages=messages)
+    messages.append({"role": "assistant", "content": resp.content})
+    if resp.stop_reason != "tool_use":              # model is done (or refused)
+        break
+    results = []
+    for block in resp.content:                      # act: run every tool it asked for
+        if block.type == "tool_use":
+            print(f"  -> {block.name}({block.input})")
+            results.append({"type": "tool_result", "tool_use_id": block.id,
+                            "content": run_tool(block.name, block.input)})
+    messages.append({"role": "user", "content": results})   # observe
+
+print("".join(b.text for b in resp.content if b.type == "text"))
+</script>
+
+<script>
+{
+/* ================= DATA ================= */
+const PATHS={
+ arch:{n:"AI Solutions Architect (Azure)",d:"Designs enterprise AI on Azure: Foundry, Azure OpenAI, AI Search, agent services, networking, identity, cost. Your strongest starting point."},
+ agent:{n:"AI Agent Engineer",d:"Builds agents end to end: tool calling, MCP servers, multi-agent systems, evals."},
+ fde:{n:"Forward Deployed Engineer",d:"Sits with a client, finds the business problem, then builds, deploys and runs the AI solution."},
+ ops:{n:"AI Platform / LLMOps Engineer",d:"Runs AI in production: gateways, model routing, observability, evals in CI, cost and scale."},
+ gov:{n:"AI Governance & Security",d:"Responsible AI, risk, compliance (EU AI Act, NIST), red-teaming and agent security."}
+};
+const PHASES=[
+ {t:"Foundations",s:"Rules",w:[1,2]},{t:"Data and big data",s:"Big data",w:[3,4]},{t:"Machine learning",s:"ML",w:[5,7]},
+ {t:"Deep learning",s:"Deep learning",w:[8,9]},{t:"Generative AI and LLMs",s:"GenAI",w:[10,12]},{t:"RAG and knowledge",s:"RAG",w:[13,14]},
+ {t:"Agentic AI",s:"Agents",w:[15,18]},{t:"Deploy, govern and capstone",s:"Production",w:[19,20]}
+];
+const WEEKS=[
+ [1,"From rules to agents",["How AI evolved: seven eras in one hour","Traditional programming vs machine learning","The big data era","AI, ML, deep learning and GenAI, untangled","From GenAI to agentic AI, and which AI career fits you"],"AI evolution notebook plus your first working agent",["arch","agent","fde","ops","gov"]],
+ [2,"Your AI engineer toolkit",["Python for AI in a week: uv, types, notebooks","Git, GitHub and AI coding agents (Claude Code, GitHub Copilot)","APIs, JSON and HTTP for AI apps","Working safely with coding agents: review, sandbox, secrets","Mini build: a CLI that summarizes any article"],"Article summarizer CLI on GitHub",["agent","fde"]],
+ [3,"Data engineering for AI",["SQL fundamentals with DuckDB and Postgres","pandas and Polars","Data cleaning and data quality checks","Parquet, Delta, Iceberg and the lakehouse","Streaming basics: Event Hubs and Kafka"],"Sales data pipeline",["fde","ops"]],
+ [4,"Big data at scale on Azure",["Spark and distributed compute","Microsoft Fabric, Azure Databricks and OneLake","Orchestration: Data Factory, Airflow, Dagster","Data governance, privacy and PII with Microsoft Purview","Project day: IoT sensor lakehouse"],"IoT lakehouse on Fabric or Databricks",["arch","ops","gov"]],
+ [5,"Machine learning core",["Supervised learning: regression","Classification","Trees and gradient boosting (XGBoost, LightGBM)","Unsupervised: clustering and PCA","Feature engineering"],"Notebook of five classic models",["agent","fde"]],
+ [6,"Evaluating and shipping ML",["Train, validation, test and cross-validation","Metrics: precision, recall, ROC, MAE","Overfitting, bias and fairness","Experiment tracking with MLflow and Azure ML","Serve a model with FastAPI"],"Model API with tracked experiments",["ops","gov"]],
+ [7,"ML project week",["Framing a problem with domain experts","Build day: churn or fraud model","Build day: features and tuning","Deploy to Azure Container Apps","Demo and write-up"],"Fraud or churn model API in the cloud",["fde","arch"]],
+ [8,"Neural networks",["Neurons, activations and backpropagation","PyTorch fundamentals","CNNs for vision","From RNNs to why attention was needed","Training on GPUs: Colab and Azure ML compute"],"Image classifier in PyTorch",["agent"]],
+ [9,"Transformers",["Attention, step by step","The transformer architecture","Tokens, tokenization and embeddings","Pretraining, scaling laws and mixture-of-experts","Multimodal models: vision, audio, video"],"Mini transformer notebook",["agent","arch"]],
+ [10,"Working with LLMs",["The 2026 model landscape: frontier vs open-weight","Prompt engineering to context engineering","Structured outputs and JSON schemas","Tokens, streaming, cost and latency","Reasoning models and effort control"],"Prompt and context playbook",["arch","agent","fde","ops","gov"]],
+ [11,"Building with LLM APIs",["Claude API and SDKs","Tool and function calling","Azure AI Foundry and Azure OpenAI in practice","Open models locally: Ollama, vLLM, llama.cpp","Multimodal inputs, caching and batch"],"Multi-model assistant behind one interface",["arch","agent","ops"]],
+ [12,"Customizing models",["Prompt vs RAG vs fine-tune: a decision guide","LoRA and QLoRA with Hugging Face","Synthetic data generation","Distillation and small language models","Project: domain-tuned assistant"],"Fine-tuned small model for your domain",["agent","ops"]],
+ [13,"RAG fundamentals",["Embeddings and semantic search","Vector stores: Azure AI Search, pgvector, Qdrant","Document parsing and chunking","Hybrid search and reranking","Build a RAG chatbot over your own documents"],"RAG chatbot over your docs",["arch","agent","fde"]],
+ [14,"Advanced RAG",["Agentic RAG","GraphRAG and knowledge graphs","Contextual retrieval and citations","Evaluating RAG: groundedness and LLM-as-judge","Project: enterprise knowledge assistant"],"Enterprise knowledge assistant with evals",["arch","fde","gov"]],
+ [15,"Agent foundations",["What makes an agent: loop, tools, memory","Workflows vs agents: the core design patterns","Build an agent from scratch, no framework","Memory, state and long-running tasks","Human-in-the-loop and approvals"],"Framework-free agent with approvals",["agent","fde","arch"]],
+ [16,"MCP and tool ecosystems",["Model Context Protocol architecture","Build an MCP server in Python","Connect MCP to Claude, VS Code and Foundry","Agent Skills and tool search","A2A and agent interoperability"],"Your own MCP server, published",["agent","arch","ops"]],
+ [17,"Frameworks and multi-agent systems",["Claude Agent SDK","LangGraph state machines","Microsoft Agent Framework and Foundry Agent Service","Multi-agent patterns: supervisor, handoffs, swarms","Computer-use and browser agents"],"Multi-agent system on Azure",["agent","arch","fde"]],
+ [18,"Agents in production",["Evals for agents: golden sets, judges, trajectories","Observability: OpenTelemetry, Foundry tracing, Langfuse","Security: prompt injection, sandboxing, least privilege, Entra agent identity","Guardrails, Content Safety and cost control","Managed and long-running agents"],"Evaluated, traced, guarded agent",["ops","gov","arch"]],
+ [19,"Deploy and operate",["Containers and Azure Container Apps or AKS","AI gateway with Azure API Management","CI/CD for AI: prompt versioning and evals in the pipeline","LLMOps: monitoring, drift and feedback loops","AI governance: EU AI Act, NIST AI RMF, ISO 42001"],"Production deployment with CI evals",["ops","arch","gov"]],
+ [20,"Capstone",["Discovery: scope a real problem from your domain","Architecture review (Azure Well-Architected for AI)","Build and evaluate","Deploy and observe","Demo, write-up and portfolio"],"Capstone deployed and documented",["arch","agent","fde","ops","gov"]]
+];
+const ERAS=[
+ {n:"Traditional programming",y:"1950s to 2000s",c:"Humans write every rule. Works for small, structured data and clear logic like payroll or tax.",ex:"An if/else loan check",az:"SQL Server, App Service"},
+ {n:"Big data",y:"2006 onward",c:"IoT, mobile and the web flood us with huge, fast, messy data. New distributed tools store and process it.",ex:"Clickstream analytics on billions of events",az:"HDInsight, Synapse, Microsoft Fabric"},
+ {n:"Artificial intelligence",y:"1956 onward (the idea)",c:"The umbrella goal: machines that think, learn, reason and decide. Early AI was rule-based expert systems.",ex:"Expert systems, chess engines",az:"Azure AI services"},
+ {n:"Machine learning",y:"1990s to 2010s boom",c:"Instead of writing rules, train algorithms on data so they find the rules and make predictions.",ex:"Fraud scores, product recommendations",az:"Azure Machine Learning"},
+ {n:"Deep learning",y:"2012 onward",c:"Many-layered neural networks, loosely inspired by the brain, learn from images, audio, video and text.",ex:"Face ID, speech-to-text",az:"AI Vision, AI Speech"},
+ {n:"Generative AI",y:"2022 onward",c:"Pre-trained large models create new text, images, code and video from a prompt.",ex:"Chat assistants, code completion",az:"Azure OpenAI, Foundry Models"},
+ {n:"Agentic AI",y:"2024 onward",c:"Models that plan, use tools and act over many steps to reach a goal, with people supervising instead of doing every step.",ex:"An agent that triages tickets and files fixes",az:"Foundry Agent Service, Copilot Studio"}
+];
+const MILES=[[1950,"Turing asks: can machines think?"],[1956,"Dartmouth workshop names AI"],[1966,"ELIZA chatbot"],[1974,"First AI winter"],[1987,"Second AI winter"],[1997,"Deep Blue beats Kasparov"],[2006,"Hadoop: big data at scale"],[2012,"AlexNet: deep learning takes off"],[2017,"Transformer paper"],[2022,"ChatGPT: GenAI goes mainstream"],[2024,"Model Context Protocol released"],[2026,"Agents in everyday work"]];
+const SPAM=[["WIN a FREE cruise, reply YES now",1],["Urgent: your account is locked, verify at bit.ly/x",1],["Congratulations! You were selected for a $1000 gift card",1],["Cheap meds, no prescription needed",1],["Claim your prize before midnight",1],["Exclusive deal for you: 90% off luxury watches",1],["Your parcel is held, pay the $2 fee here",1],["Earn $500/day from home, no experience",1],["Can we move our 1:1 to Thursday?",0],["Here is the free trial license key you asked for",0],["Lunch at 12:30? I'm buying",0],["The Azure bill for November is attached",0],["Reminder: architecture review at 3pm",0],["Did you win the hackathon? Congrats!",0],["Please verify the deployment logs before release",0],["Call me when you land",0]];
+const TRAIN=[["You have won a free holiday, claim now",1],["Claim your free gift card today",1],["Urgent: verify your bank account now",1],["Your account will be suspended, verify here",1],["Congratulations, you are selected as our winner",1],["Exclusive offer: cheap watches 80% off",1],["Earn money fast from home, no experience needed",1],["Pay a small fee to release your parcel",1],["Limited deal for you, claim your prize",1],["Cheap pills, no prescription, order now",1],["Winner! Reply YES to claim the cruise",1],["Selected for a $500 reward, click here",1],["Final notice: pay the fee here today",1],["Make $1000 a day, deal ends at midnight",1],["Can we meet on Thursday to review the design?",0],["Your free trial license expires next month, renew in the portal",0],["Congrats on the promotion, lunch on me",0],["Please review the Azure cost report before the meeting",0],["Reminder: team standup at 9am",0],["I will call you when I land",0],["The deployment logs are attached for review",0],["Did you see the architecture diagram I sent?",0],["Let's move the review to 3pm",0],["Here is the key you asked for",0],["Thanks for the help with the release",0],["Are you free for lunch on Friday?",0],["Please verify the backup completed",0],["The November invoice is attached",0]];
+const DATAGROWTH=[[2010,2],[2012,6.5],[2014,12.5],[2016,18],[2018,33],[2020,64.2],[2022,97],[2024,147],[2025,181]];
+
+const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+const LESSONS={
+"w1-d1":{t:"How AI evolved: seven eras in one hour",th:18,lab:42,
+ why:"Every tool you will touch in this course sits somewhere on one timeline. Knowing why each era happened tells you which skills last and which fade, and it is the story you will tell clients and stakeholders as an architect.",
+ visual:"eras",
+ body:`<p>The story is a chain of problems and answers. When data was small and structured, people wrote rules. When the internet and IoT exploded data volume, we built <b>big data</b> platforms. With so much data, it became cheaper to let algorithms <b>learn</b> the rules (machine learning). Deep neural networks then learned from raw images, sound and text. Pre-training those networks on most of the public internet gave us <b>generative AI</b>. Giving generative models tools and a loop gave us <b>agents</b>.</p><p>Notice that nothing was thrown away. Agents still call SQL databases, run on big data platforms and use ML models. Each era is a layer, not a replacement. That is why this course walks the whole stack.</p>`,
+ slides:[["Each era answered a limit of the last","Rules could not handle messy data. Big data needed learning. Learning needed depth. Depth enabled generation. Generation plus tools became agents."],["AI is the goal, not a technique","AI is the umbrella idea (1956). ML, deep learning and GenAI are ways of reaching it."],["Two winters taught humility","Hype in the 1970s and 1980s outran compute and data. What broke the winters: more data, GPUs, better algorithms."],["2017 to 2026 moved fastest","Transformer (2017), ChatGPT (2022), tool use and MCP (2024), agents in daily work (2025 to 2026)."],["Your edge","Architects who understand every layer can design systems that mix them: a rules engine, a lakehouse, an ML model and an agent in one solution."]],
+ interactive:"sorter",
+ lab:{intro:"Hands-on today is no-code. You will map your own world onto the timeline.",
+  steps:["Use the era explorer above and click each era. Note the Azure service that represents it.","Play the era sorter below the slides until you score 6 of 6.","AI audit: list 10 things you used today that contain some AI (phone unlock, maps, email filter, Copilot). Tag each with its era in your notes below.","Run the prompt below in any AI assistant and compare its answer to this lesson. Where does it disagree or oversimplify?","Write three sentences in your notes: which era your current Azure work lives in, and which era you want to work in next."],
+  code:[["Prompt to try","code-w1d1"]]},
+ quiz:[["Which statement best describes the relationship between AI and machine learning?",["They are the same thing","ML is one way of achieving AI","AI is a type of ML","ML replaced AI in 2012"],1,"AI is the goal. ML is one family of methods to reach it, alongside rule-based expert systems."],["What mainly ended the AI winters?",["New programming languages","Government funding alone","More data, cheaper compute (GPUs) and better algorithms","The invention of the internet browser"],2,"Neural network ideas were old. Data at scale and GPU compute made them work."],["Which 2017 paper underpins today's LLMs?",["AlexNet","Attention Is All You Need (the Transformer)","MapReduce","Deep Blue"],1,"The Transformer architecture is the basis of GPT, Claude, Gemini and Llama."],["Which era is Azure Foundry Agent Service part of?",["Big data","Machine learning","Generative AI only","Agentic AI"],3,"It hosts agents that plan and call tools over many steps."]],
+ videos:[["History of artificial intelligence (Wikipedia)","https://en.wikipedia.org/wiki/History_of_artificial_intelligence"],["Video search: history of AI explained","" + yt("history of artificial intelligence explained")],["Video search: AI winters explained",yt("AI winter explained")]],
+ narr:["Welcome to day one. Today we trace how AI evolved, in seven eras.","First came traditional programming. People wrote every rule by hand, which works for small, structured problems like payroll.","Then the internet, mobile and IoT created big data: huge, fast and messy. We built distributed platforms to store and process it.","With so much data, it became cheaper to let algorithms learn the rules. That is machine learning.","Deep learning stacked many layers of artificial neurons and learned directly from images, sound and text.","Pre-training those networks on enormous text collections gave us generative AI, models that create new content from a prompt.","Finally, giving those models tools and a loop gave us agents, which plan and act toward a goal.","Remember: each era is a layer, not a replacement. Agents still sit on databases, data platforms and ML models. That is why this course walks the whole stack."]},
+"w1-d2":{t:"Traditional programming vs machine learning",th:18,lab:42,
+ why:"This one flip, from writing rules to learning them from data, is the most important idea in the whole course. You will feel exactly where rules break by building a spam filter both ways.",
+ visual:"flip",
+ body:`<p><b>Traditional programming:</b> you give the computer <i>rules</i> and <i>data</i>, it gives you <i>answers</i>. Perfect when rules are known and stable: tax brackets, access control, invoice validation.</p><p><b>Machine learning:</b> you give the computer <i>data</i> and the <i>answers</i> (labels), and it gives you the <i>rules</i>, packaged as a <b>model</b>. You then use that model on new data. Perfect when the rules are fuzzy, too many to write, or keep changing: spam, fraud, image recognition, demand forecasting.</p><p>Rules are transparent but brittle. Learned models adapt but need good data and testing. Real systems combine both: a rule that blocks transactions over a hard limit, plus a model that scores everything else.</p>`,
+ slides:[["Rules in, answers out","Traditional code: a human understands the problem and writes the logic. Deterministic, explainable, brittle."],["Answers in, rules out","Machine learning: show examples with the right answers; the algorithm finds the pattern."],["Where rules break","Spammers misspell words. Fraud patterns shift weekly. Nobody can write rules for recognizing a cat."],["Where ML breaks","Too little data, biased data, or a need for 100% guaranteed behavior (compliance limits, safety interlocks)."],["Architect's rule of thumb","Hard constraints as code. Fuzzy judgment as a model. Monitor both."]],
+ interactive:"spam",
+ lab:{intro:"Build the same spam filter twice and feel the difference.",
+  steps:["Play with the rule editor above: add and remove keywords and watch accuracy. Try to reach 16 of 16 without cheating.","Click Learn from data and look at which words the algorithm found.","Create a folder, run uv init spam-lab, and save the first script as spam_rules.py. Run it with uv run spam_rules.py.","Add three tricky messages of your own (a real email that says free, a scam with no keywords) and re-run.","Run uv add scikit-learn, append the second script, and compare predictions. Write in your notes one case where you would still prefer a rule."],
+  code:[["spam_rules.py","code-w1d2a"],["spam_ml.py","code-w1d2b"]]},
+ quiz:[["In machine learning, what do you provide to get a model?",["Rules and data","Data and the correct answers (labels)","Only rules","Only the answers"],1,"Supervised ML learns the mapping from examples paired with correct labels."],["Which task is the best fit for hand-written rules?",["Detecting objects in photos","Blocking any payment above a legal limit","Predicting customer churn","Translating speech"],1,"A fixed, known constraint should be explicit code, not a probabilistic guess."],["Why did the keyword filter mark 'Did you win the hackathon?' as spam?",["The rule only sees the word, not the meaning","The message is actually spam","Python has a bug","The list was empty"],0,"Rules match surface patterns. Learning from many examples captures context better."],["What does the trained model actually contain?",["A copy of every email","Learned parameters (here, word weights) that act as rules","Your keyword list","Nothing until you run it"],1,"A model is a set of learned numbers that turns inputs into predictions."]],
+ videos:[["Video search: machine learning vs traditional programming",yt("machine learning vs traditional programming explained")],["scikit-learn getting started","https://scikit-learn.org/stable/getting_started.html"]],
+ narr:["Day two is about the most important flip in computing.","In traditional programming you give the computer rules and data, and it gives you answers. That is perfect for known, stable rules like tax brackets.","In machine learning you give the computer data together with the correct answers, and it gives you the rules, packaged as a model.","Rules are transparent but brittle. Spammers misspell words and fraud patterns change every week.","Learned models adapt, but they need good data and careful testing.","In real architectures you combine both: hard constraints as code, fuzzy judgment as a model, and monitoring on both."]},
+"w1-d3":{t:"The big data era",th:18,lab:42,
+ why:"AI runs on data. As an Azure architect you already know storage and compute; today you connect that to why data platforms became the fuel for ML and GenAI, and you query a million rows on your laptop in under a second.",
+ visual:"growth",
+ body:`<p>Around 2005 to 2010, smartphones, social media, sensors (IoT) and cloud apps began producing data faster than single servers could store or analyze. The <b>five Vs</b> describe the problem: <b>volume</b> (how much), <b>velocity</b> (how fast it arrives), <b>variety</b> (structured tables, semi-structured JSON, unstructured text, images, video), <b>veracity</b> (how trustworthy) and <b>value</b> (whether it is worth keeping).</p><p>The answer was to split data and work across many machines. Hadoop (2006) brought distributed storage and MapReduce. Spark (around 2014) made it fast and in-memory. Cloud warehouses and then <b>lakehouses</b> (open table formats such as Delta Lake and Apache Iceberg on cheap object storage) unified analytics and ML. On Azure that path runs HDInsight, Synapse, Databricks and now Microsoft Fabric with OneLake.</p><p>In 2026 the same platforms also feed AI: documents become embeddings for RAG, event streams trigger agents, and governance tools track what data each model may see.</p>`,
+ slides:[["Data outgrew one machine","Billions of events a day from phones, sensors and apps broke the single database."],["The five Vs","Volume, velocity, variety, veracity, value. Variety is the one that pushed us toward AI: most data is unstructured."],["Divide and conquer","Hadoop and Spark split data across clusters and send computation to the data."],["Lake + warehouse = lakehouse","Open formats (Parquet, Delta, Iceberg) on object storage, queried by SQL and by ML alike. Azure: Fabric, OneLake, Databricks."],["Data is now AI fuel","Clean, governed, well-described data is the biggest predictor of AI project success."]],
+ interactive:"variety",
+ lab:{intro:"Get a real feel for scale with a local columnar engine.",
+  steps:["Sort the data examples above into structured, semi-structured and unstructured.","Run uv add numpy pandas pyarrow duckdb inside your project.","Run the script below. It generates one million sensor readings, saves them as Parquet and queries them with SQL.","Change n to 10_000_000 and time it. Note the file size of the Parquet versus a CSV export (df.to_csv).","In your notes, sketch how this would look on Azure: Event Hubs for ingestion, OneLake for storage, Fabric or Databricks for processing."],
+  code:[["big_data_taste.py","code-w1d3"]]},
+ quiz:[["Which V describes the mix of tables, JSON, text and video?",["Volume","Velocity","Variety","Value"],2,"Variety is about data types and formats."],["What did Hadoop and Spark have in common?",["They split data and computation across many machines","They are relational databases","They are only for images","They replaced SQL"],0,"Both are distributed computing frameworks."],["What is a lakehouse?",["A data center near a lake","Open table formats on object storage serving both BI and ML","A NoSQL database","A backup system"],1,"It combines the cheap storage of a lake with warehouse features like ACID tables and SQL."],["Why does big data matter for GenAI?",["It doesn't","LLMs are pre-trained on huge datasets, and enterprise AI needs governed company data","Only for dashboards","Because of storage costs"],1,"Pre-training needs vast data; RAG and agents need your organization's data, clean and governed."]],
+ videos:[["Video search: big data and the 5 Vs",yt("big data 5 Vs explained")],["Video search: what is a lakehouse",yt("what is a data lakehouse explained")],["Microsoft Fabric documentation","https://learn.microsoft.com/fabric/"]],
+ narr:["Day three: the big data era.","Around 2005 to 2010, phones, social media, sensors and cloud apps produced more data than a single server could handle.","We describe it with five Vs: volume, velocity, variety, veracity and value.","The answer was to split data and computation across many machines, first with Hadoop and then with Spark.","Today, lakehouses store open-format tables on cheap object storage, used by both analytics and machine learning. On Azure that is Fabric, OneLake and Databricks.","And in 2026 the same platforms feed AI: documents become embeddings, streams trigger agents, and governance controls what each model may see."]},
+"w1-d4":{t:"AI, ML, deep learning and GenAI, untangled",th:20,lab:40,
+ why:"People use these words interchangeably, and that confuses project decisions. Today you get a precise mental model, watch a model actually learn, and train your first two models in Python.",
+ visual:"nested",
+ body:`<p>Think of nested circles. <b>AI</b> is the outer goal. <b>Machine learning</b> sits inside it: systems that improve from data. <b>Deep learning</b> is ML with many-layered neural networks. <b>Generative AI</b> is deep learning used to create new content, mostly with transformer models pre-trained on enormous datasets.</p><p>ML itself comes in three flavours. <b>Supervised</b> learning learns from labelled examples (spam or not, house price). <b>Unsupervised</b> learning finds structure without labels (customer segments). <b>Reinforcement</b> learning learns from rewards by trial and error, and it is now central to training reasoning models and agents.</p><p>How does a model "learn"? It starts with random parameters, makes a prediction, measures how wrong it was (the <b>loss</b>), and nudges each parameter in the direction that reduces the loss. That nudge is <b>gradient descent</b>, and it is the same idea whether the model has two parameters or two trillion. Try it below.</p>`,
+ slides:[["Nested, not competing","AI contains ML, which contains deep learning, which contains generative AI."],["Three ways to learn","Supervised (labels), unsupervised (structure), reinforcement (rewards)."],["Learning = reducing error","Predict, measure loss, adjust parameters, repeat. That is training."],["Why 'deep'","Many layers let a network learn features automatically: edges, then shapes, then objects."],["GenAI is deep learning at scale","A transformer with billions of parameters, pre-trained to predict the next token, then tuned to follow instructions."]],
+ interactive:"gd",
+ lab:{intro:"Watch learning happen, then do it in code.",
+  steps:["Above, press Train and watch the line fit the points while the loss curve drops. Try a learning rate that is too high and see it diverge.","Press New data and train again. The algorithm is the same; only the data changed.","Run uv add scikit-learn and the script below. It trains a classic ML model and a small neural network on the same data.","Change test_size to 0.5 and hidden_layer_sizes to (4,). What happens to accuracy?","In your notes, write one business problem from your work for each of supervised, unsupervised and reinforcement learning."],
+  code:[["first_models.py","code-w1d4"]]},
+ quiz:[["Which is the correct nesting?",["ML contains AI","AI contains ML, which contains deep learning","Deep learning contains ML","GenAI contains AI"],1,"AI is the broadest; GenAI is a specialised use of deep learning."],["Grouping customers by behaviour without labels is...",["Supervised","Unsupervised","Reinforcement","Rule-based"],1,"No labels, just structure: unsupervised (for example clustering)."],["What does gradient descent do?",["Adds more data","Adjusts parameters step by step to reduce the loss","Deletes outliers","Picks the model architecture"],1,"It follows the slope of the loss downhill."],["What happens if the learning rate is far too large?",["Training is faster and better","The loss can bounce around or explode","Nothing changes","The model memorises data"],1,"Steps overshoot the minimum, so training diverges."]],
+ videos:[["3Blue1Brown: But what is a neural network?","https://www.youtube.com/watch?v=aircAruvnKk"],["Video search: gradient descent visually explained",yt("gradient descent visually explained")],["Google ML Crash Course","https://developers.google.com/machine-learning/crash-course"]],
+ narr:["Day four: untangling AI, machine learning, deep learning and generative AI.","Picture nested circles. AI is the outer goal. Machine learning sits inside it. Deep learning is machine learning with many-layered neural networks. Generative AI is deep learning used to create new content.","Machine learning comes in three flavours: supervised, with labels; unsupervised, finding structure; and reinforcement, learning from rewards.","How does a model learn? It guesses, measures how wrong it was, and nudges its parameters to be less wrong. That nudge is gradient descent.","The same idea trains a model with two parameters or two trillion. Watch it happen in the demo."]},
+"w1-d5":{t:"From GenAI to agentic AI, and which AI career fits you",th:20,lab:40,
+ why:"You finish the week by building a real agent from scratch, and by choosing where you want to go. As an Azure architect you have more options than one job title, so we compare five paths honestly.",
+ visual:"loop",
+ body:`<p>A large language model does one thing: given text so far, it predicts a probability for every possible next <b>token</b> (a word piece), picks one, appends it, and repeats. Instruction tuning and reinforcement learning make that predictor helpful, and reasoning models "think" in tokens before answering.</p><p>An <b>agent</b> wraps the model in a loop with <b>tools</b>. The model reads the goal, decides which tool to call (search, a database, an API), your code runs the tool, the result goes back to the model, and it continues until the goal is met. In 2026 the plumbing is standardised: <b>tool calling</b> in every major API, the <b>Model Context Protocol (MCP)</b> for plugging tools in, and managed agent runtimes such as Azure AI Foundry Agent Service and Claude's agent offerings.</p><p>The model is the brain; your architecture is everything else: identity, data access, guardrails, evals, observability and cost. That is where an architect adds the most value.</p>`,
+ slides:[["An LLM predicts the next token","Probabilities over a vocabulary, sample one, repeat. Temperature controls how adventurous the choice is."],["An agent is a loop","Goal, think, call a tool, observe the result, repeat until done."],["Standards that matter in 2026","Tool calling, MCP for tools and data, A2A for agent-to-agent, OpenTelemetry for tracing."],["Workflows vs agents","If you can draw the steps, build a workflow. Use an agent when the path cannot be known in advance."],["Your choice","Five career paths below. Pick one to highlight its focus weeks in the syllabus. You can change it any time."]],
+ interactive:"token",
+ lab:{intro:"Set up your environment and build a working agent with two tools, in about 60 lines, with no framework.",
+  steps:["Play with the next-token demo: move temperature from 0.2 to 1.8 and sample a few times.","Step through the agent loop diagram and read the trace.","Install uv and the Anthropic SDK (first block), and set your API key. Never commit keys to Git.","Save the second block as agent.py and run uv run agent.py. Watch it call get_time and calculate on its own.","Add a third tool of your own (for example, list files in a folder, or look up an Azure region from a small dictionary) and ask a question that needs it.","Read the career paths below, pick one, and write in your notes why."],
+  code:[["Setup","code-w1d5a"],["agent.py","code-w1d5b"]]},
+ quiz:[["What does an LLM actually output at each step?",["A full answer at once","A probability distribution over the next token","A database query","An image"],1,"It generates one token at a time from a probability distribution."],["What turns an LLM into an agent?",["A bigger model","A loop where the model can call tools and see results","A faster GPU","A longer prompt"],1,"Tools plus a loop let it act and react toward a goal."],["What is MCP?",["A Microsoft certification","An open protocol for connecting AI apps to tools and data","A neural network layer","A cloud region"],1,"The Model Context Protocol standardises how agents discover and call tools and read data."],["In agent.py, when does the while loop stop?",["After 3 iterations","When stop_reason is no longer tool_use","When the API key expires","Never"],1,"If the model stops requesting tools, it has its final answer."]],
+ videos:[["Andrej Karpathy: Intro to Large Language Models","https://www.youtube.com/watch?v=zjkBMFhNj_g"],["Anthropic: Building effective agents","https://www.anthropic.com/engineering/building-effective-agents"],["Model Context Protocol docs","https://modelcontextprotocol.io"],["Azure AI Foundry Agent Service docs","https://learn.microsoft.com/azure/ai-foundry/agents/"]],
+ narr:["Day five: from generative AI to agentic AI.","A large language model predicts the next token, a small piece of a word, picks one, appends it and repeats. Temperature controls how adventurous each pick is.","An agent wraps the model in a loop with tools. It reads a goal, decides which tool to call, your code runs it, the result goes back, and it continues until done.","In 2026 the plumbing is standard: tool calling in every API, the Model Context Protocol for plugging in tools and data, and managed agent runtimes such as Azure AI Foundry Agent Service.","The model is the brain. Your architecture is everything else: identity, data access, guardrails, evaluation, observability and cost. That is where you, as an architect, add the most value.","Today you will build a working agent with two tools, and choose the career path you want this course to emphasise."]}
+};
+
+/* ================= STATE ================= */
+const KEY="learnai-v1";
+let S={done:{},notes:{},quiz:{},path:"arch",start:null};
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)S=Object.assign(S,v)}catch(e){}
+let dbDoc=null,saveTimer=null,saving=false,pending=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(!dbDoc)return;clearTimeout(saveTimer);saveTimer=setTimeout(flush,700)}
+async function flush(){if(saving){pending=true;return}saving=true;
+ try{await dbDoc.set(JSON.parse(JSON.stringify(S)))}catch(e){}
+ saving=false;if(pending){pending=false;flush()}}
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+const ALL=[];WEEKS.forEach(w=>w[2].forEach((t,i)=>ALL.push({id:`w${w[0]}-d${i+1}`,w:w[0],d:i+1,t})));
+const doneCount=()=>ALL.filter(x=>S.done[x.id]).length;
+const nextUp=()=>ALL.find(x=>!S.done[x.id])||ALL[ALL.length-1];
+function streak(){const days=new Set(Object.values(S.done).map(d=>d.slice(0,10)));let n=0,d=new Date();
+ if(!days.has(d.toISOString().slice(0,10)))d.setDate(d.getDate()-1);
+ while(days.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n}
+function addSchoolDays(start,n){const d=new Date(start);let k=0;while(k<n){d.setDate(d.getDate()+1);const w=d.getDay();if(w&&w<6)k++}return d}
+const fmt=d=>d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+
+/* ================= ROUTER ================= */
+let cleanup=[];
+function route(){cleanup.forEach(f=>f());cleanup=[];stopTalk();
+ const h=(location.hash||"#today").slice(1);
+ document.querySelectorAll("header.top a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h));
+ if(LESSONS[h])renderLesson(h);else if(h==="syllabus")renderSyllabus();else if(h==="careers")renderCareers();else renderToday();
+ window.scrollTo(0,0)}
+addEventListener("hashchange",route);
+
+function fig(el,draw){const ro=new ResizeObserver(()=>{if(el.clientWidth>40)draw(el.clientWidth,el.clientHeight)});ro.observe(el);cleanup.push(()=>ro.disconnect())}
+
+/* ================= TODAY ================= */
+function renderToday(){
+ const n=nextUp(),built=!!LESSONS[n.id],dc=doneCount();
+ const start=S.start?new Date(S.start):new Date();
+ const plan=addSchoolDays(start,100);
+ const elapsedDays=Math.max(1,(Date.now()-start)/864e5);
+ const rate=dc/elapsedDays; const proj=dc>=3&&rate>0?new Date(Date.now()+(100-dc)/rate*864e5):null;
+ $("#view").innerHTML=`<section class="band"><div class="wrap hero">
+  <div><span class="pill">Week ${n.w}, session ${n.d} of 5 · ${esc(PATHS[S.path].n)} focus</span>
+   <h1 style="margin-top:12px">${dc?"Next stop":"Your first stop"}: ${esc(n.t)}</h1>
+   <p class="mute">One hour: about 20 minutes of concepts and visuals, 40 minutes hands-on. Do five a week, or more when you have time.</p>
+   <div class="row">${built?`<a class="btn teal" href="#${n.id}">Start session</a>`:`<span class="pill c">This session is being written next</span>`}<a class="btn ghost" href="#syllabus">See all 100 sessions</a></div></div>
+  <div class="card"><h3>Your route from rules to agents</h3><p class="small mute">Each station is a phase. The filled line is how far you have travelled.</p><div class="fig map" id="map"></div></div>
+ </div></section>
+ <section class="band" style="padding-top:0"><div class="wrap">
+  <div class="grid">
+   <div class="card stat"><b>${dc}<span style="font-size:.5em"> / 100</span></b><span>sessions completed</span></div>
+   <div class="card stat"><b>${streak()}</b><span>day streak</span></div>
+   <div class="card stat"><b>${dc}h</b><span>hours of learning logged</span></div>
+   <div class="card stat"><b style="font-size:clamp(20px,2.6vw,26px)">${fmt(proj||plan)}</b><span>${proj?"projected finish at your pace":"finish date at 5 sessions a week"}</span></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Pace: planned vs actual</h3><p class="small mute">Planned is 5 sessions per week from your first completed session. Get above the line to finish early.</p><div class="fig" id="pace" style="min-height:240px"></div></div>
+ </div></section>`;
+ fig($("#map"),drawMap);fig($("#pace"),(W,H)=>drawPace($("#pace"),W,H,start))}
+
+function drawMap(W,H){const el=$("#map");if(!el)return;const dc=doneCount();const N=PHASES.length;
+ const phaseDone=PHASES.map(p=>{const ids=ALL.filter(x=>x.w>=p.w[0]&&x.w<=p.w[1]);return ids.filter(x=>S.done[x.id]).length/ids.length});
+ const vertical=W<560;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Route map of 8 phases">`;
+ const pts=PHASES.map((p,i)=>vertical?[34,24+i*(H-48)/(N-1)]:[20+i*(W-40)/(N-1),H/2+(i%2?28:-28)]);
+ let path="M"+pts.map(p=>p.join(",")).join(" L");
+ s+=`<path d="${path}" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const frac=dc/ALL.length; s+=`<path d="${path}" fill="none" stroke="var(--teal)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="${frac} 1"/>`;
+ const cur=PHASES.findIndex((p,i)=>phaseDone[i]<1);
+ pts.forEach(([x,y],i)=>{const done=phaseDone[i]>=1,here=i===cur;
+  s+=`<circle cx="${x}" cy="${y}" r="${here?13:10}" fill="${done?"var(--teal)":"var(--paper)"}" stroke="${here?"var(--claret)":"var(--ink)"}" stroke-width="${here?4:3}"/>`;
+  const lab=W<420&&!vertical?String(i+1):PHASES[i].s;
+  if(vertical)s+=`<text x="${x+24}" y="${y+5}" font-size="14" font-weight="${here?800:500}" fill="var(--ink)">${esc(PHASES[i].s)} <tspan fill="var(--mute)" font-weight="400">weeks ${PHASES[i].w[0]}-${PHASES[i].w[1]}</tspan></text>`;
+  else s+=`<text x="${x}" y="${i%2?y+34:y-24}" text-anchor="${i===0?"start":i===N-1?"end":"middle"}" font-size="13" font-weight="${here?800:500}" fill="var(--ink)">${esc(lab)}</text>`});
+ el.innerHTML=s+"</svg>"}
+
+function drawPace(el,W,H,start){const P={l:34,r:12,t:12,b:26};const weeks=20;
+ const x=w=>P.l+(W-P.l-P.r)*w/weeks,y=v=>H-P.b-(H-P.t-P.b)*v/100;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Planned versus actual sessions">`;
+ [0,25,50,75,100].forEach(v=>s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`);
+ const step=W<520?5:2;for(let w=0;w<=weeks;w+=step)s+=`<text x="${x(w)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${w?"wk "+w:"start"}</text>`;
+ s+=`<line x1="${x(0)}" y1="${y(0)}" x2="${x(20)}" y2="${y(100)}" stroke="var(--mute)" stroke-dasharray="5 5" stroke-width="2"/>`;
+ const ds=Object.values(S.done).map(d=>new Date(d)).sort((a,b)=>a-b);
+ let pts=[[0,0]];ds.forEach((d,i)=>pts.push([Math.min(20,(d-start)/6048e5),i+1]));
+ s+=`<polyline points="${pts.map(p=>x(p[0])+","+y(p[1])).join(" ")}" fill="none" stroke="var(--teal)" stroke-width="3"/>`;
+ const last=pts[pts.length-1];s+=`<circle cx="${x(last[0])}" cy="${y(last[1])}" r="5" fill="var(--teal)"/>`;
+ s+=`<text x="${x(20)-4}" y="${y(100)+16}" text-anchor="end" font-size="12" fill="var(--mute)">planned</text>`;
+ el.innerHTML=s+"</svg>"}
+
+/* ================= SYLLABUS ================= */
+function renderSyllabus(){
+ $("#view").innerHTML=`<section class="band"><div class="wrap">
+  <h1>The full syllabus: 20 weeks, 100 sessions</h1>
+  <p>Built from your reference class (traditional programming through agentic AI, 70% hands-on) and updated to 2026 tools, with an Azure architect's lens. Weeks marked <span class="pill">focus</span> matter most for your chosen path. Week 1 is fully built; later weeks are added as you progress.</p>
+  <h3 style="margin-top:20px">Highlight weeks for</h3><div class="paths" id="paths"></div>
+  <div style="margin-top:22px" id="phases"></div></div></section>`;
+ const paint=()=>{
+  $("#paths").innerHTML=Object.entries(PATHS).map(([k,p])=>`<button class="path ${S.path===k?"on":""}" data-p="${k}"><b>${esc(p.n)}</b></button>`).join("");
+  $("#phases").innerHTML=PHASES.map((p,pi)=>{const ws=WEEKS.filter(w=>w[0]>=p.w[0]&&w[0]<=p.w[1]);
+   const ids=ALL.filter(x=>x.w>=p.w[0]&&x.w<=p.w[1]),d=ids.filter(x=>S.done[x.id]).length;
+   return `<details class="phase" ${pi===0||ws.some(w=>w[0]===nextUp().w)?"open":""}><summary><h3>Phase ${pi+1}: ${esc(p.t)}</h3><span class="mute small">weeks ${p.w[0]} to ${p.w[1]} · ${d}/${ids.length} done</span></summary>
+   ${ws.map(w=>`<div class="week ${w[4].includes(S.path)?"focus":""}"><div class="row" style="justify-content:space-between"><b>Week ${w[0]}: ${esc(w[1])}</b>${w[4].includes(S.path)?'<span class="pill">focus</span>':""}</div>
+    <ol>${w[2].map((t,i)=>{const id=`w${w[0]}-d${i+1}`;return `<li><span class="dot ${S.done[id]?"done":""}"></span>${LESSONS[id]?`<a href="#${id}">${esc(t)}</a>`:esc(t)}</li>`}).join("")}</ol>
+    <div class="small mute">Weekly build: ${esc(w[3])}</div></div>`).join("")}</details>`}).join("");
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.path=b.dataset.p;save();paint()})};
+ paint()}
+
+/* ================= CAREERS ================= */
+function renderCareers(){
+ const rows=[["AI Solutions Architect (Azure)","Very high: reuses landing zones, networking, identity, cost, Well-Architected","Foundry, Azure OpenAI, AI Search, RAG and agent patterns, AI governance","Strongest and fastest path for you"],
+ ["AI Agent Engineer","Medium: architecture helps; needs more hands-on coding","Python, tool calling, MCP, LangGraph or Agent Framework, evals","High demand, most hands-on"],
+ ["Forward Deployed Engineer","Medium-high: client-facing design and delivery","Full stack plus data plus agents, discovery with clients","Great if you enjoy client work and building end to end"],
+ ["AI Platform / LLMOps Engineer","High: platform, AKS, APIM, monitoring already familiar","AI gateways, model routing, tracing, evals in CI, cost control","Natural for infra-minded architects"],
+ ["AI Governance & Security","Medium-high: security and compliance experience transfers","Responsible AI, EU AI Act, NIST AI RMF, red-teaming, agent identity","Growing fast in regulated industries"]];
+ $("#view").innerHTML=`<section class="band"><div class="wrap col">
+  <h1>Which AI career fits an Azure architect?</h1>
+  <p>Forward deployed engineer is one option, not the only one. Your Azure background is a head start for several AI roles. Every path uses the same core course; your choice just changes which weeks get extra depth and what your capstone looks like.</p>
+  <table class="stack"><thead><tr><th>Path</th><th>How much your Azure experience transfers</th><th>New skills to add</th><th>Verdict</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<td><b>${esc(c)}</b></td>`).join("")}</tr>`).join("")}</tbody></table>
+  <p class="small mute">These are judgment calls from typical job descriptions, not survey data.</p>
+  <h2>Pick your focus</h2><div class="paths" id="paths2"></div>
+  <p id="pathdesc" style="margin-top:14px"></p>
+  <p class="mute">Not sure yet? Keep AI Solutions Architect as the default and revisit after week 10, when you have built with LLMs. You can ask the tutor inside any lesson to compare paths against your own experience.</p>
+ </div></section>`;
+ const paint=()=>{$("#paths2").innerHTML=Object.entries(PATHS).map(([k,p])=>`<button class="path ${S.path===k?"on":""}" data-p="${k}"><b>${esc(p.n)}</b><span class="small mute">${esc(p.d)}</span></button>`).join("");
+  $("#pathdesc").textContent="Focus weeks for "+PATHS[S.path].n+": "+WEEKS.filter(w=>w[4].includes(S.path)).map(w=>w[0]).join(", ")+".";
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.path=b.dataset.p;save();paint()})};paint()}
+
+/* ================= LESSON ================= */
+function renderLesson(id){const L=LESSONS[id];const meta=ALL.find(x=>x.id===id);const idx=ALL.indexOf(meta);
+ const prev=ALL[idx-1],next=ALL[idx+1];
+ S.notes[id]=S.notes[id]||"";
+ $("#view").innerHTML=`<section class="band"><div class="wrap col">
+  <div class="lhead"><span class="pill">Week ${meta.w} · Session ${meta.d}</span>${S.done[id]?'<span class="pill">Completed</span>':""}</div>
+  <h1>${esc(L.t)}</h1>
+  <div class="split" aria-label="Time split"><i style="width:${L.th/0.6}%;background:var(--claret)"></i><i style="width:${L.lab/0.6}%;background:var(--teal)"></i></div>
+  <p class="small mute">${L.th} min concepts and visuals · ${L.lab} min hands-on</p>
+  <p>${esc(L.why)}</p>
+  <div class="row"><button class="btn" id="listen">Listen to this lesson</button><a class="btn ghost" href="#lab">Jump to the lab</a></div>
+  <nav class="toc scroll"><a href="#concept">Concept</a><a href="#visual">Visual</a><a href="#slides">Slides</a><a href="#play">Try it</a><a href="#lab">Lab</a><a href="#quiz">Quiz</a><a href="#tutor">Tutor</a><a href="#more">Watch and read</a><a href="#notes">Notes</a></nav>
+  <h2 id="concept">The concept</h2>${L.body}
+  <h2 id="visual">See it work</h2><div id="vis"></div>
+  <h2 id="slides">Slides</h2>
+  <div class="deck" id="deck" tabindex="0" aria-label="Slides, use arrow keys">${L.slides.map((s,i)=>`<div class="slide"><span class="n">${i+1} / ${L.slides.length}</span><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p></div>`).join("")}</div>
+  <div class="deckbar"><button class="btn ghost" id="sp">Previous</button><button class="btn ghost" id="sn">Next</button><span class="small mute" id="sc"></span></div>
+  <h2 id="play">Try it yourself</h2><div id="inter"></div>
+  <h2 id="lab">Hands-on lab</h2><p>${esc(L.lab.intro)}</p>
+  <ol class="steps">${L.lab.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+  ${L.lab.code.map(([lab,cid],i)=>`<div class="codehead"><span>${esc(lab)}</span><button class="btn" data-copy="${cid}">Copy</button></div><pre id="pre-${i}"></pre>`).join("")}
+  <h2 id="quiz">Check yourself</h2><div id="qz"></div>
+  <h2 id="tutor">Ask your AI tutor</h2><div class="card" id="tut"></div>
+  <h2 id="more">Watch and read</h2><ul>${L.videos.map(v=>`<li><a href="${esc(v[1])}" target="_blank" rel="noopener">${esc(v[0])}</a></li>`).join("")}</ul>
+  <h2 id="notes">Your notes</h2><textarea id="note" placeholder="Answers to the lab questions, ideas, things to revisit..."></textarea>
+  <div class="row" style="margin-top:22px;justify-content:space-between">
+   ${prev&&LESSONS[prev.id]?`<a class="btn ghost" href="#${prev.id}">Previous session</a>`:"<span></span>"}
+   <button class="btn teal" id="done">${S.done[id]?"Completed: mark as not done":"Mark session complete"}</button>
+   ${next&&LESSONS[next.id]?`<a class="btn ghost" href="#${next.id}">Next session</a>`:`<a class="btn ghost" href="#today">Back to today</a>`}
+  </div></div></section>`;
+ L.lab.code.forEach(([l,cid],i)=>$("#pre-"+i).textContent=document.getElementById(cid).textContent.replace(/^\n/,""));
+ document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent.trim());b.textContent="Copied"}catch(e){b.textContent="Select and copy"}setTimeout(()=>b.textContent="Copy",1800)});
+ const deck=$("#deck"),sc=$("#sc");const cur=()=>Math.round(deck.scrollLeft/deck.clientWidth);
+ const go=d=>{const i=Math.max(0,Math.min(L.slides.length-1,cur()+d));deck.children[i].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"})};
+ $("#sp").onclick=()=>go(-1);$("#sn").onclick=()=>go(1);deck.onkeydown=e=>{if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)};
+ const upd=()=>sc.textContent=`Slide ${cur()+1} of ${L.slides.length}`;deck.onscroll=upd;upd();
+ VIS[L.visual]($("#vis"));INTER[L.interactive]($("#inter"));renderQuiz(id,L);renderTutor(id,L);
+ const note=$("#note");note.value=S.notes[id];let nt;note.oninput=()=>{clearTimeout(nt);nt=setTimeout(()=>{S.notes[id]=note.value;save()},600)};
+ $("#done").onclick=()=>{if(S.done[id])delete S.done[id];else{S.done[id]=new Date().toISOString();if(!S.start)S.start=S.done[id]}save();renderLesson(id)};
+ $("#listen").onclick=()=>talk(L.narr,$("#listen"))}
+
+function renderQuiz(id,L){const box=$("#qz");box.innerHTML=L.quiz.map((q,i)=>`<div class="card q"><b>${i+1}. ${esc(q[0])}</b>${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}">${esc(o)}</label>`).join("")}<div class="fb" id="fb${i}"></div></div>`).join("")+`<div class="row"><button class="btn" id="qcheck">Check answers</button><span id="qscore" class="mute"></span></div>`;
+ $("#qcheck").onclick=()=>{let sc=0;L.quiz.forEach((q,i)=>{const v=box.querySelector(`input[name=q${i}]:checked`);const fb=$("#fb"+i);
+  if(!v){fb.innerHTML='<span class="mute">Pick an answer.</span>';return}const ok=+v.value===q[2];if(ok)sc++;
+  fb.innerHTML=`<span class="${ok?"ok":"bad"}">${ok?"Correct.":"Not quite."}</span> ${esc(q[3])}`});
+  $("#qscore").textContent=`Score: ${sc} of ${L.quiz.length}`;S.quiz[id]=Math.max(S.quiz[id]||0,sc);save()};
+ if(S.quiz[id]!=null)$("#qscore").textContent=`Best score so far: ${S.quiz[id]} of ${L.quiz.length}`}
+
+/* ================= TUTOR (sample) ================= */
+let sampleFn=null,ttsApi=null;
+function renderTutor(id,L){const box=$("#tut");
+ if(!sampleFn){box.innerHTML=`<p class="mute">The live tutor needs Claude, which is available when you open this page inside Claude while signed in. Meanwhile, paste any question plus the lesson title into your AI assistant.</p>`;return}
+ const hist=[];
+ box.innerHTML=`<p class="small mute">The tutor knows this lesson and that you are an Azure architect on the ${esc(PATHS[S.path].n)} path.</p>
+  <div class="chips">${["Explain this like I'm new to it","Give me an Azure real-world example","Quiz me with 3 harder questions","How does this matter for my career path?"].map(c=>`<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <form class="row" id="tf" style="margin-top:10px"><input type="text" id="tq" placeholder="Ask anything about this lesson" autocomplete="off"><button class="btn teal">Ask</button></form><p class="small bad" id="terr"></p>`;
+ const chat=$("#chat");let ctrl=null;
+ const add=(r,t)=>{const d=document.createElement("div");d.className="msg "+r;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d};
+ const ask=async q=>{if(!q.trim())return;$("#terr").textContent="";add("u",q);const a=add("a","Thinking...");
+  const sys=`You are a patient, expert AI tutor in a self-paced course. The learner is an experienced Azure cloud architect. Course lesson: "${L.t}". Lesson summary: ${L.body.replace(/<[^>]+>/g," ")} Answer clearly in plain text (no markdown headings), under 220 words unless asked for more, use Azure examples where natural, and end with one short question that checks understanding. Their career focus: ${PATHS[S.path].n}.`;
+  const input=hist.length?[...hist,{role:"user",content:q}]:[{role:"user",content:sys+"\n\nLearner's question: "+q}];
+  if(!hist.length)input[0].content=sys+"\n\nLearner's question: "+q;
+  ctrl?.abort();ctrl=new AbortController();
+  try{const r=await sampleFn(input,{cache:false,signal:ctrl.signal,onText:({text})=>{a.textContent=text;chat.scrollTop=chat.scrollHeight}});
+   a.textContent=r.text;hist.push(input[input.length-1],{role:"assistant",content:r.text})}
+  catch(e){a.remove();$("#terr").textContent=e&&e.code==="rate_limited"?"The tutor is busy. Wait a minute and try again.":e&&e.code==="not_granted"?"The tutor is turned off for this page.":"The tutor could not answer just now."}};
+ box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>ask(b.dataset.q));
+ $("#tf").onsubmit=e=>{e.preventDefault();const q=$("#tq").value;$("#tq").value="";ask(q)};
+ cleanup.push(()=>ctrl?.abort())}
+
+/* ================= NARRATION (tts) ================= */
+let talking=null;
+function stopTalk(){if(ttsApi&&talking){try{ttsApi.stop()}catch(e){}}talking=null}
+async function talk(lines,btn){
+ if(!ttsApi){btn.textContent="Narration needs the Claude app";btn.disabled=true;return}
+ if(talking){stopTalk();btn.textContent="Listen to this lesson";return}
+ talking=btn;btn.textContent="Stop narration";
+ try{await ttsApi.speak(lines.map(t=>({text:t})))}catch(e){}
+ if(talking===btn){talking=null;btn.textContent="Listen to this lesson"}}
+
+/* ================= VISUALS ================= */
+const VIS={
+ eras(el){el.innerHTML=`<div class="card"><p class="small mute">Click an era. The staircase shows how each era builds on the last.</p><div class="fig" id="ef" style="min-height:300px"></div><div id="ed" style="margin-top:12px"></div></div>
+  <div class="card" style="margin-top:14px"><h3>Milestones, 1950 to 2026</h3><div class="fig" id="mf" style="min-height:${innerWidth<640?420:230}px"></div></div>`;
+  let sel=6;const show=()=>{const e=ERAS[sel];$("#ed").innerHTML=`<h3>${esc(e.n)} <span class="mute small">${esc(e.y)}</span></h3><p>${esc(e.c)}</p><p class="small"><b>Example:</b> ${esc(e.ex)} · <b>On Azure:</b> ${esc(e.az)}</p>`};
+  const f=$("#ef");let ed=[0,0];const drawE=()=>{const [W,H]=ed;if(!W)return;const n=ERAS.length,bw=(W-20)/n;let s=`<svg viewBox="0 0 ${W} ${H}">`;
+   ERAS.forEach((e,i)=>{const h=40+i*(H-90)/(n-1),x=10+i*bw,y=H-h-10;const on=i===sel;
+    s+=`<g class="era" data-i="${i}" tabindex="0" role="button" aria-label="${esc(e.n)}"><rect x="${x+2}" y="${y}" width="${bw-4}" height="${h}" rx="6" fill="${on?"var(--claret)":i<sel?"var(--teal)":"var(--line)"}" style="transition:fill .3s"/>
+    <text x="${x+bw/2}" y="${y-8}" text-anchor="middle" font-size="${W<560?11:13}" font-weight="700" fill="var(--ink)">${esc(W<560?e.n.split(" ")[0].slice(0,8):e.n.replace("Traditional programming","Rules").replace("Artificial intelligence","AI idea"))}</text></g>`});
+   f.innerHTML=s+"</svg>";f.querySelectorAll(".era").forEach(g=>{g.onclick=()=>{sel=+g.dataset.i;show();drawE()};g.onkeydown=ev=>{if(ev.key==="Enter")g.onclick()}})};
+  fig(f,(W,H)=>{ed=[W,H];drawE()});
+  show();
+  const m=$("#mf");fig(m,(W,H)=>{let s=`<svg viewBox="0 0 ${W} ${H}">`;const cols=W<600?1:2,per=Math.ceil(MILES.length/cols),cw=W/cols;
+   for(let c=0;c<cols;c++){const x0=c*cw+14;s+=`<line x1="${x0}" x2="${x0}" y1="16" y2="${16+(per-1)*(H-32)/(per-1)}" stroke="var(--line)" stroke-width="2"/>`;
+    MILES.slice(c*per,(c+1)*per).forEach((d,i)=>{const y=16+i*(H-32)/(per-1);s+=`<circle cx="${x0}" cy="${y}" r="6" fill="${d[0]>=2017?"var(--claret)":"var(--teal)"}"/><text x="${x0+16}" y="${y+5}" font-size="14" fill="var(--ink)"><tspan font-weight="800">${d[0]}</tspan>  ${esc(d[1])}</text>`})}
+   m.innerHTML=s+"</svg>"})},
+ flip(el){el.innerHTML=`<div class="card"><p class="small mute">Watch what goes in and what comes out. The dots are data flowing.</p><div class="fig" id="ff" style="min-height:300px"></div></div>`;
+  const f=$("#ff");fig(f,(W,H)=>{const box=(x,y,w,h,t,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${c}"/><text x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle" font-size="${W<560?12:14}" font-weight="700" fill="#fff">${t}</text>`;
+   const bw=Math.min(140,(W-60)/4),g=(W-bw*4)/5;let s=`<svg viewBox="0 0 ${W} ${H}"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--mute)"/></marker></defs>`;
+   const row=(y,lab,a,b,mid,out,c)=>{const xs=[g,g*2+bw,g*3+bw*2,g*4+bw*3];
+    s+=`<text x="${g}" y="${y-14}" font-size="14" font-weight="800" fill="var(--ink)">${lab}</text>`+box(xs[0],y,bw,30,a,"var(--mute)")+box(xs[0],y+40,bw,30,b,"var(--mute)")+box(xs[2],y+10,bw,50,mid,"var(--ink)")+box(xs[3],y+10,bw,50,out,c);
+    s+=`<path d="M${xs[0]+bw} ${y+15} C${xs[1]+bw/2} ${y+15},${xs[1]+bw/2} ${y+35},${xs[2]} ${y+35}" fill="none" stroke="var(--mute)" marker-end="url(#ar)"/><path d="M${xs[0]+bw} ${y+55} C${xs[1]+bw/2} ${y+55},${xs[1]+bw/2} ${y+35},${xs[2]} ${y+35}" fill="none" stroke="var(--mute)"/><line x1="${xs[2]+bw}" x2="${xs[3]-2}" y1="${y+35}" y2="${y+35}" stroke="var(--mute)" marker-end="url(#ar)"/>`;
+    for(let k=0;k<3;k++)s+=`<circle r="4" fill="${c}"><animateMotion dur="2.4s" begin="${k*0.8}s" repeatCount="indefinite" path="M${xs[0]+bw} ${y+15} C${xs[1]+bw/2} ${y+15},${xs[1]+bw/2} ${y+35},${xs[2]} ${y+35} L${xs[3]} ${y+35}"/></circle>`};
+   row(H*0.14,"Traditional programming","Rules","Data","Program","Answers","var(--claret)");
+   row(H*0.6,"Machine learning","Data","Answers","Learning","Rules (model)","var(--teal)");
+   f.innerHTML=s+"</svg>"})},
+ growth(el){const mx=200;el.innerHTML=`<div class="card"><h3>Data created worldwide per year, in zettabytes</h3><p class="small mute">One zettabyte is a billion terabytes. IDC estimates as widely reported; 2024 and 2025 are forecasts.</p>
+  ${DATAGROWTH.map(d=>`<div class="bar"><span>${d[0]}${d[0]>=2024?" (f)":""}</span><div class="t"><i style="width:0" data-w="${d[1]/mx*100}"></i></div><span class="v">${d[1]} ZB</span></div>`).join("")}</div>
+  <div class="card" style="margin-top:14px"><h3>How data platforms evolved</h3><div class="fig" id="pf" style="min-height:${innerWidth<600?380:200}px"></div></div>`;
+  requestAnimationFrame(()=>el.querySelectorAll("[data-w]").forEach(i=>i.style.width=i.dataset.w+"%"));
+  const st=[["1990s","Data warehouse","SQL Server, Teradata"],["2006","Hadoop","HDInsight"],["2014","Spark","Databricks, Synapse"],["2016+","Cloud warehouse","Synapse, Snowflake, BigQuery"],["2020s","Lakehouse","Fabric, OneLake, Delta, Iceberg"],["2025+","AI-ready data","Vectors, streams, governance"]];
+  const f=$("#pf");fig(f,(W,H)=>{let s=`<svg viewBox="0 0 ${W} ${H}">`;const n=st.length;
+   if(W<600){st.forEach((d,i)=>{const y=8+i*(H-16)/n,h=(H-16)/n-8;s+=`<rect x="${i*14}" y="${y}" width="${W-i*14}" height="${h}" rx="6" fill="${i===n-1?"var(--claret)":"var(--teal)"}" opacity="${0.45+i*0.11}"/><text x="${i*14+12}" y="${y+h/2-2}" font-size="13" font-weight="700" fill="#fff">${d[0]} · ${esc(d[1])}</text><text x="${i*14+12}" y="${y+h/2+14}" font-size="12" fill="#fff">${esc(d[2])}</text>`})}
+   else{const bw=(W-10)/n;st.forEach((d,i)=>{const h=60+i*(H-80)/(n-1),x=5+i*bw,y=H-h;s+=`<rect x="${x+3}" y="${y}" width="${bw-6}" height="${h}" rx="6" fill="${i===n-1?"var(--claret)":"var(--teal)"}" opacity="${0.45+i*0.11}"/><text x="${x+bw/2}" y="${y+20}" text-anchor="middle" font-size="12" fill="#fff">${d[0]}</text><text x="${x+bw/2}" y="${y+38}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${esc(d[1])}</text>`;
+    if(h>90)s+=`<text x="${x+bw/2}" y="${y+56}" text-anchor="middle" font-size="11" fill="#fff">${esc(d[2].split(",")[0])}</text>`})}
+   f.innerHTML=s+"</svg>"})},
+ nested(el){el.innerHTML=`<div class="card"><div class="fig" id="nf" style="min-height:340px"></div><p class="small mute">Bottom row: the three ways a machine learns.</p><div class="grid"><div><b>Supervised</b><br><span class="small">Labelled examples. Spam filters, price prediction.</span></div><div><b>Unsupervised</b><br><span class="small">Find structure. Customer segments, anomaly detection.</span></div><div><b>Reinforcement</b><br><span class="small">Learn from rewards. Game play, training reasoning models and agents.</span></div></div></div>`;
+  const f=$("#nf");fig(f,(W,H)=>{const cx=W/2,R=Math.min(W*0.46,H*0.48);const rings=[["Artificial intelligence","var(--line)","var(--ink)"],["Machine learning","color-mix(in srgb,var(--teal) 35%,var(--paper))","var(--ink)"],["Deep learning","var(--teal)","#fff"],["Generative AI","var(--claret)","#fff"]];
+   let s=`<svg viewBox="0 0 ${W} ${H}">`;rings.forEach((r,i)=>{const rr=R*(1-i*0.22);const cy=H-rr-4;s+=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${r[1]}"><animate attributeName="r" from="${rr*0.92}" to="${rr}" dur="${0.6+i*0.2}s" fill="freeze"/></circle><text x="${cx}" y="${cy-rr+24}" text-anchor="middle" font-size="${W<520?13:15}" font-weight="800" fill="${r[2]}">${r[0]}</text>`});
+   const g=R*(1-3*0.22),cy=H-g-4;s+=`<text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="12" fill="#fff">LLMs, image models</text>`;f.innerHTML=s+"</svg>"})},
+ loop(el){el.innerHTML=`<div class="card"><p class="small mute">Press Step to walk through one real run of the agent you will build today.</p><div class="fig" id="lf" style="min-height:320px"></div><div class="row"><button class="btn" id="lstep">Step</button><button class="btn ghost" id="lreset">Reset</button></div><ol id="ltrace" class="small" style="margin-top:12px"></ol></div>`;
+  const nodes=["Goal","Think","Act (tool)","Observe"];const trace=[[0,"User: How many days until 31 December, times 24?"],[1,"Model decides it needs today's date"],[2,"Calls get_time()"],[3,"Gets 2026-11-30T21:00"],[1,"Computes 31 days; decides to verify the multiplication"],[2,"Calls calculate('31*24')"],[3,"Gets 744"],[1,"Has everything it needs"],[0,"Answers: 31 days, which is 744 hours. Loop ends."]];
+  let k=-1;const f=$("#lf");let dims=[0,0];
+  const draw=()=>{const [W,H]=dims;if(!W)return;const cx=W/2,cy=H/2,rx=Math.min(W*0.36,250),ry=H*0.36,r=ry;const act=k>=0?trace[k][0]:-1;let s=`<svg viewBox="0 0 ${W} ${H}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="var(--line)" stroke-width="8" stroke-dasharray="14 10"><animate attributeName="stroke-dashoffset" from="0" to="-240" dur="8s" repeatCount="indefinite"/></ellipse>`;
+   nodes.forEach((n,i)=>{const a=-Math.PI/2+i*Math.PI/2,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a),on=i===act,w=W<520?88:118;
+    s+=`<rect x="${x-w/2}" y="${y-22}" width="${w}" height="44" rx="22" fill="${on?"var(--claret)":"var(--ink)"}" style="transition:fill .3s"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="${W<520?12:14}" font-weight="700" fill="${on?"#fff":"var(--bg)"}">${n}</text>`});
+   s+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="13" fill="var(--mute)">LLM + your code</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="13" fill="var(--mute)">${k>=0?"step "+(k+1)+" of "+trace.length:"ready"}</text>`;f.innerHTML=s+"</svg>"};
+  fig(f,(W,H)=>{dims=[W,H];draw()});
+  $("#lstep").onclick=()=>{if(k<trace.length-1){k++;const li=document.createElement("li");li.textContent=trace[k][1];$("#ltrace").appendChild(li);draw()}};
+  $("#lreset").onclick=()=>{k=-1;$("#ltrace").innerHTML="";draw()}}
+};
+
+/* ================= INTERACTIVES ================= */
+const INTER={
+ sorter(el){const items=[["A payroll system with fixed tax tables",0],["Netflix recommending a show",3],["Analyzing 2 billion clickstream events a day",1],["Phone unlocking with your face",4],["Copilot writing an email draft",5],["A bot that reads a support ticket, checks logs and opens a fix",6]];
+  const opts=[0,1,3,4,5,6];let i=0,score=0;
+  const paint=()=>{if(i>=items.length){el.innerHTML=`<div class="card"><h3>Score: ${score} of ${items.length}</h3><p>${score===items.length?"Perfect. You can place any system on the AI timeline.":"Review the era explorer and try again."}</p><button class="btn" id="sr">Play again</button></div>`;$("#sr").onclick=()=>{i=0;score=0;paint()};return}
+   el.innerHTML=`<div class="card"><p class="small mute">Era sorter · ${i+1} of ${items.length}</p><h3>${esc(items[i][0])}</h3><div class="chips">${opts.map(o=>`<button class="chip" data-o="${o}">${esc(ERAS[o].n)}</button>`).join("")}</div><p id="sf" class="fb"></p></div>`;
+   el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const ok=+b.dataset.o===items[i][1];if(ok)score++;
+    $("#sf").innerHTML=ok?'<span class="ok">Correct.</span>':`<span class="bad">Not quite.</span> It is ${esc(ERAS[items[i][1]].n)}.`;
+    el.querySelectorAll("[data-o]").forEach(x=>x.disabled=true);setTimeout(()=>{i++;paint()},1300)})};paint()},
+ spam(el){el.innerHTML=`<div class="card"><h3>Rule-based spam filter</h3><p class="small mute">Edit the keyword rules (comma separated). A message is spam if it contains any keyword.</p>
+  <div class="row"><input type="text" id="kw" value="free, win, prize, urgent, verify" aria-label="Spam keywords"><button class="btn teal" id="learn">Learn from data</button></div>
+  <p id="acc" style="font-weight:800;font-size:20px;margin:12px 0 4px"></p><p class="small" id="learned"></p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Message</th><th>Real</th><th>Prediction</th><th>Result</th></tr></thead><tbody id="sb"></tbody></table></div></div>`;
+  const tok=t=>t.toLowerCase().match(/[a-z$0-9']+/g)||[];
+  let mode="rules",model=null;
+  const train=data=>{const c={1:{},0:{}},n={1:0,0:0},V=new Set();data.forEach(([t,y])=>tok(t).forEach(w=>{c[y][w]=(c[y][w]||0)+1;n[y]++;V.add(w)}));
+   return {pred:t=>{let s=0;tok(t).forEach(w=>{s+=Math.log(((c[1][w]||0)+1)/(n[1]+V.size))-Math.log(((c[0][w]||0)+1)/(n[0]+V.size))});return s>0?1:0},
+    top:[...V].map(w=>[w,Math.log(((c[1][w]||0)+1)/(n[1]+V.size))-Math.log(((c[0][w]||0)+1)/(n[0]+V.size))]).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0])}};
+  const run=()=>{let preds;
+   if(mode==="rules"){const kws=$("#kw").value.toLowerCase().split(",").map(s=>s.trim()).filter(Boolean);preds=SPAM.map(([t])=>kws.some(k=>t.toLowerCase().includes(k))?1:0);$("#learned").textContent=""}
+   else{const M=train(TRAIN);preds=SPAM.map(m=>M.pred(m[0]));$("#learned").textContent="The model learned word weights from "+TRAIN.length+" other labelled messages it was trained on, then predicted these 16 it had never seen. Most spam-like words it found: "+M.top.join(", ")+".";}
+   const ok=preds.filter((p,i)=>p===SPAM[i][1]).length;$("#acc").textContent=`${mode==="rules"?"Your rules":"Learned model"}: ${ok} of ${SPAM.length} correct`;
+   $("#sb").innerHTML=SPAM.map((m,i)=>`<tr><td>${esc(m[0])}</td><td>${m[1]?"spam":"not spam"}</td><td>${preds[i]?"spam":"not spam"}</td><td class="${preds[i]===m[1]?"ok":"bad"}">${preds[i]===m[1]?"right":"wrong"}</td></tr>`).join("")};
+  $("#kw").oninput=()=>{mode="rules";$("#learn").textContent="Learn from data";run()};
+  $("#learn").onclick=()=>{mode=mode==="rules"?"ml":"rules";$("#learn").textContent=mode==="ml"?"Back to my rules":"Learn from data";run()};run()},
+ variety(el){const items=[["Customer table in Azure SQL",0],["Invoice PDF scans",2],["IoT telemetry JSON from Event Hubs",1],["Recorded support calls",2],["Sales CSV export",0],["Web server logs",1],["Product photos",2],["Teams chat messages",2]];
+  const cats=["Structured","Semi-structured","Unstructured"];let ans={};
+  const paint=()=>{const sc=Object.entries(ans).filter(([i,c])=>items[i][1]===c).length;
+   el.innerHTML=`<div class="card"><h3>Sort the data by variety</h3><p class="small mute">About 80 to 90% of enterprise data is unstructured, which is exactly what modern AI can now read.</p>
+   ${items.map((it,i)=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>${esc(it[0])}</span><span class="chips" style="margin:0">${cats.map((c,j)=>`<button class="chip ${ans[i]===j?(it[1]===j?"on":""):""}" data-i="${i}" data-c="${j}" style="${ans[i]===j&&it[1]!==j?"border-color:var(--claret);color:var(--claret)":""}">${c}</button>`).join("")}</span></div>`).join("")}
+   <p style="margin-top:10px"><b>${sc} of ${items.length} correct</b>${Object.keys(ans).length===items.length&&sc<items.length?". Red means try another bucket.":""}</p></div>`;
+   el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{ans[b.dataset.i]=+b.dataset.c;paint()})};paint()},
+ gd(el){el.innerHTML=`<div class="card"><h3>Gradient descent, live</h3><p class="small mute">The model is a line: prediction = w × x + b. Training adjusts w and b to shrink the error.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))"><div class="fig" id="gf" style="min-height:280px"></div><div class="fig" id="gl" style="min-height:280px"></div></div>
+  <div class="row" style="margin-top:10px"><button class="btn teal" id="gtrain">Train</button><button class="btn ghost" id="gnew">New data</button>
+  <label class="small">Learning rate <select id="glr"><option value="0.01">0.01 (slow)</option><option value="0.05" selected>0.05 (good)</option><option value="0.12">0.12 (too high)</option></select></label></div>
+  <p class="small" id="gstat"></p></div>`;
+  let pts=[],w=0,b=0,losses=[],timer=null;
+  const gen=()=>{const tw=0.5+Math.random()*1.2,tb=Math.random()*2;pts=Array.from({length:24},()=>{const x=Math.random()*5;return [x,tw*x+tb+(Math.random()-0.5)*1.4]});w=0;b=0;losses=[loss()]};
+  const loss=()=>pts.reduce((s,[x,y])=>s+(w*x+b-y)**2,0)/pts.length;
+  const step=()=>{const lr=+$("#glr").value;let gw=0,gb=0;pts.forEach(([x,y])=>{const e=w*x+b-y;gw+=2*e*x;gb+=2*e});w-=lr*gw/pts.length;b-=lr*gb/pts.length;const L=loss();losses.push(isFinite(L)?Math.min(L,999):999)};
+  const gf=$("#gf"),gl=$("#gl");let d1=[0,0],d2=[0,0];
+  const draw=()=>{let [W,H]=d1;if(W){const ym=Math.max(8,...pts.map(p=>p[1]))+0.5;const X=x=>20+(W-30)*x/5,Y=y=>H-20-(H-30)*y/ym;let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="20" y1="${H-20}" x2="${W-10}" y2="${H-20}" stroke="var(--line)"/><line x1="20" y1="10" x2="20" y2="${H-20}" stroke="var(--line)"/><text x="${W-10}" y="${H-4}" text-anchor="end" font-size="12" fill="var(--mute)">x</text>`;
+    pts.forEach(([x,y])=>s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="5" fill="var(--teal)" opacity=".8"/>`);
+    const y0=Math.max(-50,Math.min(50,b)),y5=Math.max(-50,Math.min(50,w*5+b));s+=`<clipPath id="gc"><rect x="20" y="0" width="${W}" height="${H-20}"/></clipPath><line clip-path="url(#gc)" x1="${X(0)}" y1="${Y(y0)}" x2="${X(5)}" y2="${Y(y5)}" stroke="var(--claret)" stroke-width="3"/>`;gf.innerHTML=s+"</svg>"}
+   [W,H]=d2;if(W){const mx=Math.log1p(Math.max(losses[0],1));const n=Math.max(40,losses.length);const X=i=>36+(W-46)*i/n,Y=v=>H-24-(H-40)*Math.min(Math.log1p(v),mx)/mx;
+    let s=`<svg viewBox="0 0 ${W} ${H}"><text x="36" y="14" font-size="12" fill="var(--mute)">Loss (error) over training steps, log scale</text><line x1="36" y1="${H-24}" x2="${W-10}" y2="${H-24}" stroke="var(--line)"/><line x1="36" y1="20" x2="36" y2="${H-24}" stroke="var(--line)"/><text x="${W-10}" y="${H-8}" text-anchor="end" font-size="12" fill="var(--mute)">steps</text>`;
+    s+=`<polyline points="${losses.map((v,i)=>X(i)+","+Y(v)).join(" ")}" fill="none" stroke="var(--claret)" stroke-width="2.5"/>`;gl.innerHTML=s+"</svg>"}
+   $("#gstat").textContent=`Step ${losses.length-1} · w = ${w.toFixed(2)} · b = ${b.toFixed(2)} · loss = ${losses[losses.length-1].toFixed(3)}`};
+  fig(gf,(W,H)=>{d1=[W,H];draw()});fig(gl,(W,H)=>{d2=[W,H];draw()});
+  const stop=()=>{clearInterval(timer);timer=null;$("#gtrain").textContent="Train"};
+  $("#gtrain").onclick=()=>{if(timer)return stop();$("#gtrain").textContent="Pause";let k=0;timer=setInterval(()=>{step();draw();if(++k>=60||losses[losses.length-1]>=999)stop()},70)};
+  $("#gnew").onclick=()=>{stop();gen();draw()};cleanup.push(stop);gen();draw()},
+ token(el){const cands=[["agents",3.1],["AI",2.7],["Python",2.2],["governance",1.8],["Kubernetes",1.4],["cooking",-0.8]];
+  el.innerHTML=`<div class="card"><h3>Be the language model</h3><p class="small mute">The model scores every candidate next token, turns scores into probabilities, and samples one.</p>
+  <p style="font-size:20px">"Azure architects in 2026 should learn <b id="tk" style="color:var(--claret)">___</b>"</p>
+  <div id="tb"></div>
+  <div class="row" style="margin-top:10px"><label class="small" for="temp">Temperature <b id="tv">1.0</b></label><input type="range" id="temp" min="0.1" max="2" step="0.1" value="1" style="flex:1 1 200px;accent-color:var(--teal);min-height:44px"><button class="btn teal" id="tsample">Sample next token</button></div>
+  <p class="small mute">Low temperature: nearly always the top choice (predictable). High temperature: more variety, more risk. A real model repeats this for every token, choosing from about 100,000 options.</p></div>`;
+  const probs=()=>{const T=+$("#temp").value;const e=cands.map(c=>Math.exp(c[1]/T));const z=e.reduce((a,b)=>a+b);return e.map(v=>v/z)};
+  const paint=()=>{$("#tv").textContent=(+$("#temp").value).toFixed(1);const p=probs();$("#tb").innerHTML=cands.map((c,i)=>`<div class="bar"><span>${c[0]}</span><div class="t"><i style="width:${p[i]*100}%"></i></div><span class="v">${(p[i]*100).toFixed(1)}%</span></div>`).join("")};
+  $("#temp").oninput=paint;$("#tsample").onclick=()=>{const p=probs();let r=Math.random(),i=0;while(i<p.length-1&&(r-=p[i])>0)i++;$("#tk").textContent=cands[i][0]};paint()}
+};
+
+/* ================= CAPABILITIES ================= */
+(async()=>{try{let c=window.claude;for(let t=0;t<25&&!(c&&c.use);t++){await new Promise(r=>setTimeout(r,200));c=window.claude}if(!c||!c.use)return;
+ const [db,user,sm,tts]=await Promise.all([c.use("db"),c.use("user"),c.use("sample"),c.use("tts")]);
+ if(sm){sampleFn=sm}
+ if(tts){ttsApi=tts;try{tts.onState(({state})=>{if(state==="idle"&&talking){talking.textContent="Listen to this lesson";talking=null}})}catch(e){}}
+ if(db&&user){const id=await user.id();if(id){dbDoc=db.doc("data/users/"+id+"/progress");
+  const timer=setTimeout(()=>{},10000);
+  try{const snap=await dbDoc.get();clearTimeout(timer);
+   if(snap.exists){const r=snap.data()||{};
+    const merged={done:Object.assign({},r.done||{},S.done),notes:Object.assign({},S.notes,r.notes||{}),quiz:Object.assign({},S.quiz,r.quiz||{}),path:r.path||S.path,start:[r.start,S.start].filter(Boolean).sort()[0]||null};S=merged;}
+   save();$("#syncnote").textContent="Progress syncs to your Claude account across devices.";route()}catch(e){clearTimeout(timer)}}}
+ if(sm||tts){const h=(location.hash||"").slice(1);if(LESSONS[h])route()}
+}catch(e){}})();
+
+route();
+}
+</script>
+</body>
+</html>
