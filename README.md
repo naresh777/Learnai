@@ -1,6 +1,6 @@
 # Learnai Academy
 
-A personal AI learning academy that replaces a paid course: 23 core weeks plus a 5-week career track, 120 one-hour sessions (5 a week), about 30% theory and 70% hands-on. It covers the history of AI, vibe coding and AI-assisted development, data and big data, ML, deep learning, prompt and context engineering, LangChain, LlamaIndex and Semantic Kernel, fine-tuning, RAG, LangGraph, MCP and A2A, multi-agent frameworks (Microsoft Agent Framework, AutoGen, CrewAI), evals and observability (LangSmith, Langfuse), guardrails, cost control and LLMOps, seen through an Azure architect's eyes.
+A personal AI learning academy that replaces a paid course: 23 core weeks plus a 5-week career track, 140 one-hour sessions (5 a week), about 30% theory and 70% hands-on. It covers the history of AI, vibe coding and AI-assisted development, data and big data, ML, deep learning, prompt and context engineering, LangChain, LlamaIndex and Semantic Kernel, fine-tuning, RAG, LangGraph, MCP and A2A, multi-agent frameworks (Microsoft Agent Framework, AutoGen, CrewAI), evals and observability (LangSmith, Langfuse), guardrails, cost control and LLMOps, seen through an Azure architect's eyes.
 
 The whole site is one static file, `site/index.html`. No build step.
 
