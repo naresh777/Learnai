@@ -33,6 +33,8 @@ header.top a.on{box-shadow:inset 0 -3px 0 var(--claret)}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .stat b{display:block;font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1}.stat span{color:var(--mute);font-size:14px}
 .mute{color:var(--mute)}.small{font-size:14px}
+.stats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer;min-height:36px;font-size:15px}.chk input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--teal)}
 .hero{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
 .map{min-height:220px}@media(max-width:559px){.map{min-height:300px}}
 .pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--tealbg);color:var(--teal)}
@@ -102,7 +104,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 
 <main id="view"></main>
 
-<footer class="band small mute"><div class="wrap">Your own AI academy: 24 weeks, 120 one-hour sessions, about 30% theory and 70% hands-on. <span id="syncnote">Progress is saved in this browser.</span></div></footer>
+<footer class="band small mute"><div class="wrap">Your own AI academy: 23 core weeks plus a 5-week career track (140 one-hour sessions), about 30% theory and 70% hands-on. <span id="syncnote">Progress is saved in this browser.</span></div></footer>
 
 <!-- ===== Lab code (plain text, rendered with textContent) ===== -->
 <script type="text/plain" id="code-w1d1">
@@ -324,9 +326,9 @@ const PATHS={
 const PHASES=[
  {t:"Foundations, Python and AI-assisted development",s:"Foundations",w:[1,3]},{t:"Data and big data",s:"Big data",w:[4,5]},{t:"Machine learning",s:"ML",w:[6,8]},
  {t:"Deep learning",s:"Deep learning",w:[9,10]},{t:"Prompting, LLMs and frameworks",s:"GenAI",w:[11,13]},{t:"RAG and customizing models",s:"RAG",w:[14,16]},
- {t:"Agentic AI, evals and observability",s:"Agents",w:[17,21]},{t:"Security, production and capstone",s:"Production",w:[22,24]}
+ {t:"Agentic AI, evals and observability",s:"Agents",w:[17,21]},{t:"Security and production",s:"Production",w:[22,23]},{t:"Specialization",s:"Track",w:[24,28]}
 ];
-const WEEKS=[
+const CORE=[
  [1,"From rules to agents",["How AI evolved: seven eras in one hour","Traditional programming vs machine learning","The big data era","AI, ML, deep learning and GenAI, untangled","From GenAI to agentic AI, and which AI career fits you"],"AI evolution notebook plus your first working agent",["arch","agent","fde","ops","gov"],"Python, uv, scikit-learn, DuckDB, Claude API",[]],
  [2,"Python, APIs and Git for AI engineers",["Python essentials with uv, type hints and Pydantic","Notebooks: Jupyter and VS Code","HTTP, REST, JSON and async for LLM apps","Git, GitHub Actions, CI and Docker basics","Mini build: an article summarizer CLI"],"Summarizer CLI with tests and CI",["agent","fde","ops"],"Python, Pydantic, httpx, pytest, GitHub Actions, Docker",[1]],
  [3,"Vibe coding and AI-assisted development",["Vibe coding: what it is, where it shines, where it breaks","Claude Code in depth: CLAUDE.md, plan mode, subagents, hooks, skills","GitHub Copilot agent mode, Cursor and Windsurf compared","Spec-driven development and reviewing AI-written code","Build day: vibe-code a full web app and ship it to Azure Static Web Apps"],"A working app built mostly by AI, reviewed and deployed by you",["arch","agent","fde","ops","gov"],"Claude Code, GitHub Copilot, Cursor, v0/Lovable, Azure Static Web Apps",[2]],
@@ -349,8 +351,7 @@ const WEEKS=[
  [20,"Multi-agent frameworks",["Microsoft Agent Framework and Foundry Agent Service","AutoGen and AG2 conversation patterns","CrewAI roles, tasks and crews","Claude Agent SDK, OpenAI Agents SDK and Google ADK compared","Computer-use and browser agents"],"Multi-agent system on Azure, with a framework comparison",["agent","arch","fde"],"Microsoft Agent Framework, AutoGen, CrewAI, Claude Agent SDK, OpenAI Agents SDK, Google ADK",[18,19]],
  [21,"Evals and observability",["Why evals: golden datasets and success criteria","LangSmith: tracing, datasets and experiments","Langfuse, OpenTelemetry GenAI and Foundry tracing","LLM-as-judge and agent trajectory evals","Red-teaming with PyRIT and promptfoo"],"Eval suite and dashboard for your agent",["ops","gov","agent","arch"],"LangSmith, Langfuse, OpenTelemetry, Azure AI Foundry evaluations, PyRIT, promptfoo",[11,17]],
  [22,"Security, guardrails and cost",["OWASP Top 10 for LLM apps and prompt injection","Guardrails: Azure AI Content Safety, Prompt Shields, NeMo Guardrails, Guardrails AI","Identity and least privilege for agents: Entra Agent ID, managed identity, Key Vault","Cost and latency optimization: caching, routing, batching, small models","AI gateway with Azure API Management"],"Hardened, cost-controlled agent behind an AI gateway",["gov","ops","arch"],"Azure AI Content Safety, NeMo Guardrails, Entra ID, API Management, LiteLLM",[12,17]],
- [23,"Deploy and LLMOps",["Containers and Azure Container Apps or AKS","CI/CD for AI: prompt and model versioning, evals in the pipeline","Monitoring, drift and user feedback loops","Infrastructure as code for AI: Bicep and Terraform","AI governance: EU AI Act, NIST AI RMF, ISO 42001"],"Production deployment with evals in CI",["ops","arch","gov"],"Docker, AKS, Container Apps, GitHub Actions, Bicep, Terraform, Azure Monitor",[2,21]],
- [24,"Capstone",["Discovery: scope a real problem from your domain","Architecture review (Azure Well-Architected for AI)","Build and evaluate","Deploy and observe","Demo, write-up and portfolio"],"Capstone deployed and documented",["arch","agent","fde","ops","gov"],"Everything above, your choice","all"]
+ [23,"Deploy and LLMOps",["Containers and Azure Container Apps or AKS","CI/CD for AI: prompt and model versioning, evals in the pipeline","Monitoring, drift and user feedback loops","Infrastructure as code for AI: Bicep and Terraform","AI governance: EU AI Act, NIST AI RMF, ISO 42001"],"Production deployment with evals in CI",["ops","arch","gov"],"Docker, AKS, Container Apps, GitHub Actions, Bicep, Terraform, Azure Monitor",[2,21]]
 ];
 const SKILLS=[
  ["AI literacy and foundations",[["History and eras of AI",[1]],["ML and deep learning concepts",[1,6,9]],["Transformers and how LLMs work",[10]],["Choosing models",[12]]]],
@@ -365,7 +366,7 @@ const SKILLS=[
  ["Evals and observability",[["Golden datasets and success criteria",[21]],["LangSmith",[21]],["Langfuse and OpenTelemetry",[21]],["LLM-as-judge and trajectory evals",[15,21]],["Red-teaming (PyRIT, promptfoo)",[21]]]],
  ["Security, safety and governance",[["OWASP LLM Top 10, prompt injection",[22]],["Guardrails and Content Safety",[22]],["Agent identity (Entra)",[22]],["EU AI Act, NIST AI RMF, ISO 42001",[23]]]],
  ["Production, cost and LLMOps",[["Docker, Container Apps, AKS",[2,8,23]],["AI gateway (API Management)",[22]],["Cost and latency optimization",[22]],["CI/CD with evals",[23]],["Monitoring and feedback loops",[23]],["Infrastructure as code",[23]]]],
- ["Consulting and career",[["Choosing your path",[1]],["Discovery with domain experts",[8,24]],["Architecture reviews",[24]],["Demos and portfolio",[24]]]]
+ ["Consulting and career",[["Choosing your path",[1]],["Discovery with domain experts",[8,28]],["Architecture reviews",[28]],["Demos and portfolio",[28]]]]
 ];
 const ERAS=[
  {n:"Traditional programming",y:"1950s to 2000s",c:"Humans write every rule. Works for small, structured data and clear logic like payroll or tax.",ex:"An if/else loan check",az:"SQL Server, App Service"},
@@ -458,7 +459,63 @@ async function flush(){if(saving){pending=true;return}saving=true;
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
-const ALL=[];WEEKS.forEach(w=>w[2].forEach((t,i)=>ALL.push({id:`w${w[0]}-d${i+1}`,w:w[0],d:i+1,t})));
+/* ================= CAREER TRACKS (weeks 24-28 change with your path) ================= */
+const TRACKS={
+ arch:{short:"Architect track",weeks:[
+  ["Enterprise AI architecture on Azure",["Azure AI landing zones and reference architectures","Networking for AI: private endpoints and VNet integration for Foundry, AI Search and OpenAI","Identity for AI: Entra ID, managed identity and RBAC","Capacity planning: quotas, provisioned throughput vs pay-as-you-go, multi-region","High availability and disaster recovery for AI workloads"],"Reference architecture pack for an enterprise AI platform","Azure AI Foundry, AI Search, Private Link, Entra ID, Azure Architecture Center"],
+  ["Designing RAG and agent solutions at scale",["RAG reference architecture with AI Search and Foundry","Agent platform choices: Foundry Agent Service, Copilot Studio or custom","Integration: API Management AI gateway, Functions, Logic Apps, Event Grid","Data architecture for AI on Fabric and OneLake","Architecture decision records and trade-off analysis"],"ADR set and solution design for a multi-agent enterprise app","Foundry Agent Service, Copilot Studio, API Management, Fabric"],
+  ["Cost, governance and Well-Architected for AI",["FinOps for AI: token economics, provisioned throughput, chargeback","Responsible AI by design, mapped to the EU AI Act","Azure Policy and landing-zone guardrails for AI","Well-Architected review of an AI workload","Threat modeling LLM and agent solutions"],"Well-Architected review and cost model of your design","Azure Cost Management, Azure Policy, Well-Architected Review, Defender for Cloud"],
+  ["Certification and client skills",["AI-103 prep: build and deploy apps and agents on Azure","AB-100 prep: agentic AI business solutions","AZ-305 refresh with AI scenarios","Presenting AI architecture to executives","Mock design interviews"],"Exam-ready notes and a recorded architecture presentation","Microsoft Learn, practice assessments"],
+  ["Track capstone: enterprise AI platform",["Discovery and requirements","Architecture and ADRs","Reference implementation in Bicep","Well-Architected review","Presentation and portfolio write-up"],"Enterprise AI platform design plus a working reference implementation","Everything above"]],
+  certs:[["Microsoft Certified: Azure AI Apps and Agents Developer Associate","AI-103","Replaced AI-102 in 2026; the core Azure AI build exam"],["Microsoft Certified: Agentic AI Business Solutions Architect","AB-100","Designing agentic solutions across Microsoft's stack"],["Microsoft Certified: Azure Solutions Architect Expert","AZ-305","Refresh it with AI scenarios if you already hold it"]],
+  interview:["Design an enterprise RAG platform for 50,000 users: networking, identity, data, cost","Choose between Foundry Agent Service, Copilot Studio and a custom agent, and justify it","Secure an Azure OpenAI deployment end to end with private networking","Estimate and control token costs; provisioned throughput vs pay-as-you-go","Explain how you would satisfy the EU AI Act for a high-risk use case","Walk through a Well-Architected review of an AI workload"],
+  portfolio:["Reference architecture diagram plus ADRs on GitHub","Bicep templates for a secure AI landing zone","A cost model spreadsheet for an AI workload","A recorded 10-minute architecture presentation","Capstone write-up as a blog post or LinkedIn article"]},
+ agent:{short:"Agent engineer track",weeks:[
+  ["Advanced agent engineering",["Planning, reflection and self-correction loops","Tool design, error handling and retries","Long-term memory: vector, graph and episodic","Structured outputs at scale and validation","Context management for long-running tasks"],"Agent with planning, memory and robust tools","LangGraph, Claude API, Pydantic, Qdrant"],
+  ["Coding and computer-use agents",["Build a coding agent with the Claude Agent SDK","Browser agents with Playwright MCP","Sandboxing and safe code execution","Agent skills and subagents","Evaluating coding agents with SWE-bench-style tasks"],"A coding agent that fixes issues in a test repo","Claude Agent SDK, Playwright MCP, Docker sandboxes"],
+  ["Multi-agent systems in production",["Durable orchestration: queues, Durable Functions, Temporal","A2A across services","Human approvals and escalation UX","Agent observability and cost per task","Failure modes and recovery"],"Production multi-agent service with dashboards","Durable Functions, Temporal, A2A, LangSmith"],
+  ["Certification and interview prep",["AI-103 prep: apps and agents on Azure","Databricks Generative AI Engineer prep","LangChain Academy: LangGraph and LangSmith courses","Agent system design interviews","Live coding practice"],"Exam-ready notes and a solved interview question bank","Microsoft Learn, Databricks Academy, LangChain Academy"],
+  ["Track capstone: production agent product",["Pick a real workflow to automate","Design the agent graph and tools","Build with evals from day one","Deploy, trace and harden","Demo video and portfolio write-up"],"A deployed multi-agent product with eval results","Everything above"]],
+  certs:[["Microsoft Certified: Azure AI Apps and Agents Developer Associate","AI-103","Core Azure agent and app build exam"],["Databricks Certified Generative AI Engineer Associate","Databricks","RAG, agents and LLM apps on Databricks"],["GitHub Copilot certification","GH-300","Shows AI-assisted development skill"],["LangChain Academy courses","Free courses","Certificates of completion, not a formal exam"]],
+  interview:["Design an agent that books travel: tools, memory, failure handling","When would you use a workflow instead of an agent?","How do you evaluate an agent's trajectory, not just its answer?","Prevent prompt injection when an agent reads email or web pages","Explain MCP and A2A and when you need each","Live coding: implement a tool-calling loop with retries"],
+  portfolio:["Your own MCP server, published","A LangGraph agent with memory and human approvals","A coding agent with a benchmark score","An eval dashboard for your agent","Capstone demo video"]},
+ fde:{short:"Forward deployed track",weeks:[
+  ["Client discovery and solution framing",["Running discovery interviews","Mapping business processes to AI opportunities","ROI and the business case","Scoping an MVP and success metrics","Stakeholder management"],"Discovery report and business case for a real process","Miro or Whiteboard, process mapping, spreadsheets"],
+  ["Full-stack delivery, fast",["Front ends for AI apps: Next.js or Streamlit, streaming UX","Back-end APIs with FastAPI and authentication","Integrating enterprise systems: SharePoint, Dynamics, SAP via APIs and MCP","Data pipelines for client data","Rapid prototyping with AI coding agents"],"Full-stack AI app wired into a mock enterprise system","Next.js, Streamlit, FastAPI, Microsoft Graph, MCP"],
+  ["Deploy, operate and hand over",["Deploying into a client's Azure tenant","Security reviews and data privacy","Monitoring and SLAs","Training users and change management","Handover docs and runbooks"],"Deployment in a separate tenant plus runbook","Azure, Entra ID, Application Insights"],
+  ["Domain playbooks and certification",["Finance AI playbook","Retail and supply chain playbook","Healthcare and regulated-industry playbook","AI-103 or Databricks Generative AI Engineer prep","Mock client case interviews"],"Three domain playbooks and exam notes","Microsoft Learn, Databricks Academy"],
+  ["Track capstone: client engagement simulation",["Discovery with a mock client","Prototype in two days","Iterate on feedback","Deploy and hand over","Executive demo and portfolio"],"End-to-end engagement package: discovery to deployed demo","Everything above"]],
+  certs:[["Microsoft Certified: Azure AI Apps and Agents Developer Associate","AI-103","Core Azure build exam"],["Databricks Certified Generative AI Engineer Associate","Databricks","Useful for data-heavy clients"],["Microsoft Certified: Agentic AI Business Solutions Architect","AB-100","Optional, for business-solution engagements"]],
+  interview:["A client says 'we want AI'. Run the first 30 minutes of discovery","Build a quick prototype live from a vague requirement","How do you measure ROI for an AI pilot?","Deploying into a locked-down client tenant: what can go wrong?","Explain a technical trade-off to a non-technical executive","Tell us about a project you delivered end to end"],
+  portfolio:["Discovery report and business case","Full-stack AI app with a live demo","Domain playbooks (finance, retail, healthcare)","Runbook and handover pack","Capstone engagement case study"]},
+ ops:{short:"Platform and LLMOps track",weeks:[
+  ["AI platform engineering",["Designing an internal AI platform with golden paths","Model gateway and routing: API Management, LiteLLM","Self-hosting models on AKS with vLLM and KAITO","GPU capacity and autoscaling","Multi-tenant quotas and chargeback"],"AI gateway in front of hosted and self-hosted models","AKS, KAITO, vLLM, API Management, LiteLLM"],
+  ["LLMOps pipelines",["Prompt and model registries","Eval-gated CI/CD","Canary releases and A/B tests for prompts and models","Dataset and feedback pipelines","Fine-tuning pipelines"],"CI/CD pipeline that blocks releases failing evals","GitHub Actions, MLflow, promptfoo, Azure ML"],
+  ["Reliability, observability and cost",["SLOs for AI: latency and quality","OpenTelemetry tracing at scale and dashboards","Incident response for AI failures","Cost optimization: caching, batching, model cascades","Load testing LLM apps"],"SLO dashboard, alerts and a load-test report","OpenTelemetry, Azure Monitor, Grafana, Locust or k6"],
+  ["Certification and interview prep",["AZ-400 DevOps Engineer prep","CKA Kubernetes prep","AI-103 overview for platform engineers","Platform system design interviews","On-call scenario drills"],"Exam-ready notes and incident runbooks","Microsoft Learn, Kubernetes docs, killer.sh"],
+  ["Track capstone: run an AI platform",["Platform design","Gateway plus self-hosted model","Eval-gated CI","Dashboards and alerts","Game day and write-up"],"A working AI platform with CI, gateway and dashboards","Everything above"]],
+  certs:[["Microsoft Certified: DevOps Engineer Expert","AZ-400","CI/CD and operations on Azure"],["Certified Kubernetes Administrator","CKA","For self-hosting models on AKS"],["Microsoft Certified: Azure AI Apps and Agents Developer Associate","AI-103","Know what developers build on your platform"]],
+  interview:["Design a gateway that routes between Azure OpenAI, Claude and a self-hosted model","How do you roll out a new prompt or model safely?","An LLM endpoint's p95 latency doubled. Walk through your investigation","Cut LLM costs by 40% without hurting quality","Serve an open model on AKS with GPUs: what are the sizing questions?","Which SLOs make sense for an AI feature?"],
+  portfolio:["AI gateway with routing and quotas","Eval-gated CI/CD pipeline","Self-hosted model on AKS with autoscaling","SLO dashboard and incident runbook","Capstone platform write-up"]},
+ gov:{short:"Governance and security track",weeks:[
+  ["AI risk management frameworks",["NIST AI RMF in practice","ISO/IEC 42001 AI management systems","EU AI Act risk classes and obligations","AI impact assessments","Model cards, datasheets and documentation"],"AI risk framework and impact assessment template","NIST AI RMF, ISO 42001, EU AI Act text"],
+  ["AI security and red-teaming",["Threat modeling LLM and agent systems with MITRE ATLAS and OWASP","Red-teaming with PyRIT and garak","Data poisoning, model theft and supply-chain risk","Securing agents: identity, permissions, sandboxing","Incident response for AI"],"Red-team report on your own agent","PyRIT, garak, MITRE ATLAS, Defender for Cloud"],
+  ["Responsible AI operations",["Fairness and bias testing","Transparency and explainability","Content safety policies and monitoring","Microsoft Purview and Defender for AI","Audits and evidence collection"],"Responsible AI dashboard and audit evidence pack","Fairlearn, Azure AI Content Safety, Purview, Defender"],
+  ["Certification and interview prep",["IAPP AIGP prep","ISACA AAIA (AI audit) prep","SC-100 cybersecurity architect: AI scenarios","AB-731 AI Transformation Leader","Mock governance case interviews"],"Exam-ready notes and a policy portfolio","IAPP, ISACA, Microsoft Learn"],
+  ["Track capstone: AI governance program",["Policy and operating model","Risk register and impact assessments","Red-team engagement","Monitoring and audit pack","Board presentation and write-up"],"A complete AI governance program for a fictional enterprise","Everything above"]],
+  certs:[["IAPP Artificial Intelligence Governance Professional","AIGP","The leading AI governance certification"],["ISACA Advanced in AI Audit","AAIA","For audit and assurance roles"],["Microsoft Certified: Cybersecurity Architect Expert","SC-100","Security architecture including AI"],["Microsoft Certified: AI Transformation Leader","AB-731","Business-side AI leadership"]],
+  interview:["Classify a hiring-screening AI under the EU AI Act and list the obligations","Build an AI risk register for a bank's chatbot","How do you red-team an agent that can send email?","What goes into an AI impact assessment?","Map NIST AI RMF to ISO 42001 controls","How would you monitor a deployed model for harmful outputs?"],
+  portfolio:["AI policy and risk framework","Impact assessment for a real use case","Red-team report with findings and fixes","Responsible AI monitoring dashboard","Capstone governance program"]}
+};
+const CORE_N=CORE.length;
+let WEEKS=[],ALL=[];
+function buildWeeks(){const T=TRACKS[S.path]||TRACKS.arch;
+ WEEKS=CORE.concat(T.weeks.map((w,i)=>{const n=CORE_N+1+i;return [n,w[0],w[1],w[2],[S.path],w[3],i===4?"all":[i===0?CORE_N:i===3?CORE_N+1:n-1],true]}));
+ ALL=[];WEEKS.forEach(w=>w[2].forEach((t,i)=>ALL.push({id:`w${w[0]}-d${i+1}`+(w[7]?"-"+S.path:""),w:w[0],d:i+1,t})));
+ PHASES[PHASES.length-1]={t:"Specialization: "+PATHS[S.path].n,s:T.short.replace(" track",""),w:[CORE_N+1,CORE_N+5]}}
+function setPath(p){S.path=p;buildWeeks();save()}
+window.learnai={get weeks(){return WEEKS},get sessions(){return ALL}};
+buildWeeks();
 const doneCount=()=>ALL.filter(x=>S.done[x.id]).length;
 const nextUp=()=>ALL.find(x=>!S.done[x.id])||ALL[ALL.length-1];
 function streak(){const days=new Set(Object.values(S.done).map(d=>d.slice(0,10)));let n=0,d=new Date();
@@ -549,18 +606,20 @@ function renderSyllabus(){
    const ids=ALL.filter(x=>x.w>=p.w[0]&&x.w<=p.w[1]),d=ids.filter(x=>S.done[x.id]).length;
    return `<details class="phase" ${pi===0||ws.some(w=>w[0]===nextUp().w)?"open":""}><summary><h3>Phase ${pi+1}: ${esc(p.t)}</h3><span class="mute small">weeks ${p.w[0]} to ${p.w[1]} · ${d}/${ids.length} done</span></summary>
    ${ws.map(w=>`<div class="week ${w[4].includes(S.path)?"focus":""}"><div class="row" style="justify-content:space-between"><b>Week ${w[0]}: ${esc(w[1])}</b>${w[4].includes(S.path)?'<span class="pill">focus</span>':""}</div>
-    <ol>${w[2].map((t,i)=>{const id=`w${w[0]}-d${i+1}`;return `<li><span class="dot ${S.done[id]?"done":""}"></span>${LESSONS[id]?`<a href="#${id}">${esc(t)}</a>`:esc(t)}</li>`}).join("")}</ol>
+    <ol>${w[2].map((t,i)=>{const id=`w${w[0]}-d${i+1}`+(w[7]?"-"+S.path:"");return `<li><span class="dot ${S.done[id]?"done":""}"></span>${LESSONS[id]?`<a href="#${id}">${esc(t)}</a>`:esc(t)}</li>`}).join("")}</ol>
     <div class="small mute">Weekly build: ${esc(w[3])}</div><div class="small" style="margin-top:4px"><b>Tools:</b> ${esc(w[5])}</div><div class="small mute" style="margin-top:2px"><b>Builds on:</b> ${w[6]==="all"?"everything before it":w[6].length?w[6].map(x=>"week "+x).join(", "):"nothing, start here"}</div></div>`).join("")}</details>`}).join("");
-  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.path=b.dataset.p;save();paint()})};
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{setPath(b.dataset.p);paint()})};
  paint()}
 
 /* ================= SKILLS MAP ================= */
+function trackSkills(){const T=TRACKS[S.path]||TRACKS.arch;return ["Track: "+PATHS[S.path].n,T.weeks.slice(0,4).map((w,i)=>[w[0],[CORE_N+1+i]]).concat([[T.weeks[4][0].replace(/^Capstone: /,"Capstone: "),[CORE_N+5]]])]}
 function renderSkills(){const wkDone=w=>ALL.filter(x=>x.w===w).every(x=>S.done[x.id]);
- const nSk=SKILLS.reduce((a,c)=>a+c[1].length,0);
+ const SK=SKILLS.concat([trackSkills()]);
+ const nSk=SK.reduce((a,c)=>a+c[1].length,0);
  $("#view").innerHTML=`<section class="band"><div class="wrap">
-  <h1>Skills map: ${nSk} skills in ${SKILLS.length} areas</h1>
-  <p>Every skill a 2026 AI engineer or AI architect is expected to have, and the weeks where you learn it. A filled dot means you have finished that week.</p>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">${SKILLS.map(([cat,sk])=>{const got=sk.filter(s=>s[1].every(wkDone)).length;
+  <h1>Skills map: ${nSk} skills in ${SK.length} areas</h1>
+  <p>Every skill a 2026 AI engineer or AI architect is expected to have, and the weeks where you learn it. A filled dot means you have finished that week. The last area changes with your <a href="#careers">career path</a>.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">${SK.map(([cat,sk])=>{const got=sk.filter(s=>s[1].every(wkDone)).length;
    return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(cat)}</h3><span class="pill">${got}/${sk.length}</span></div>
    <table style="margin-top:8px"><tbody>${sk.map(([n,ws])=>`<tr><td><span class="dot ${ws.every(wkDone)?"done":""}"></span>${esc(n)}</td><td style="text-align:right;white-space:nowrap" class="small">${ws.map(w=>`<a href="#syllabus" title="${esc(WEEKS[w-1][1])}">wk ${w}</a>`).join(", ")}</td></tr>`).join("")}</tbody></table></div>`}).join("")}</div>
   <h2>How this course teaches</h2>
@@ -668,7 +727,11 @@ const COSTS=[
  [21,5,15,"LangSmith Developer free tier, Langfuse self-hosted, PyRIT and promptfoo open source","Application Insights beyond the free 5 GB a month; LLM-as-judge tokens"],
  [22,10,5,"Content Safety free tier, LiteLLM open source","API Management (Consumption tier) and Content Safety paid tier"],
  [23,15,0,"Container Apps free grant, GitHub Actions free minutes","AKS with one small node for a few days"],
- [24,30,15,"Free tiers plus a small model","About a month of hosting your capstone"]
+ [24,10,4,"Track week: mostly free and open-source tools","Track services, for example an AKS GPU node for the platform track"],
+ [25,10,6,"Track build week on open models","Track build week on Azure"],
+ [26,10,6,"Track build week on open models","Track build week on Azure"],
+ [27,0,2,"Certification prep on free Microsoft Learn and practice tests; exam fees not included","Same"],
+ [28,30,15,"Track capstone on free tiers","About a month of hosting your track capstone"]
 ];
 const MODELS={open:["Open models, local with Ollama or free hosted tiers",0],small:["Small models (Claude Haiku 5.5, GPT mini/nano class)",0.16],mixed:["Mostly small, mid-size for agent weeks",0.8],mid:["Mid-size (Claude Sonnet 5.5 class)",3.2],top:["Frontier (Claude Opus 5.5 class)",6.4]};
 function renderCosts(){const st={path:"low",model:"open",sub:0};
@@ -681,7 +744,7 @@ function renderCosts(){const st={path:"low",model:"open",sub:0};
    <div><h3>Coding tool plan</h3><select id="csub"><option value="0">Free tiers only (Copilot Free, Cursor Hobby)</option><option value="10">About $10 a month (GitHub Copilot Pro)</option><option value="20">About $20 a month (Claude Pro with Claude Code, or Cursor Pro)</option></select></div>
   </div>
   <div class="grid" style="margin-top:16px">
-   <div class="stat"><b id="ctot"></b><span>estimated total for 24 weeks</span></div>
+   <div class="stat"><b id="ctot"></b><span>estimated total for all 28 weeks</span></div>
    <div class="stat"><b id="cwk"></b><span>about per week</span></div>
    <div class="stat"><b id="cparts" style="font-size:18px;line-height:1.4"></b><span>breakdown</span></div>
   </div></div>
@@ -739,17 +802,30 @@ function renderCareers(){
  ["AI Governance & Security","Medium-high: security and compliance experience transfers","Responsible AI, EU AI Act, NIST AI RMF, red-teaming, agent identity","Growing fast in regulated industries"]];
  $("#view").innerHTML=`<section class="band"><div class="wrap col">
   <h1>Which AI career fits an Azure architect?</h1>
-  <p>Forward deployed engineer is one option, not the only one. Your Azure background is a head start for several AI roles. Every path uses the same core course; your choice just changes which weeks get extra depth and what your capstone looks like.</p>
+  <p>Forward deployed engineer is one option, not the only one. Your Azure background is a head start for several AI roles. Every path shares the same 23-week core. Your choice then adds a 5-week specialization track to reach professional level: four path-specific weeks (including certification prep) and a path capstone, plus a role-readiness checklist below.</p>
   <table class="stack"><thead><tr><th>Path</th><th>How much your Azure experience transfers</th><th>New skills to add</th><th>Verdict</th></tr></thead><tbody>
   ${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<td><b>${esc(c)}</b></td>`).join("")}</tr>`).join("")}</tbody></table>
   <p class="small mute">These are judgment calls from typical job descriptions, not survey data.</p>
   <h2>Pick your focus</h2><div class="paths" id="paths2"></div>
   <p id="pathdesc" style="margin-top:14px"></p>
+  <div id="track"></div>
   <p class="mute">Not sure yet? Keep AI Solutions Architect as the default and revisit after week 12, when you have built with LLMs. You can ask the tutor inside any lesson to compare paths against your own experience.</p>
  </div></section>`;
  const paint=()=>{$("#paths2").innerHTML=Object.entries(PATHS).map(([k,p])=>`<button class="path ${S.path===k?"on":""}" data-p="${k}"><b>${esc(p.n)}</b><span class="small mute">${esc(p.d)}</span></button>`).join("");
   $("#pathdesc").textContent="Focus weeks for "+PATHS[S.path].n+": "+WEEKS.filter(w=>w[4].includes(S.path)).map(w=>w[0]).join(", ")+".";
-  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.path=b.dataset.p;save();paint()})};paint()}
+  const T=TRACKS[S.path];S.ready=S.ready||{};const rd=S.ready[S.path]=S.ready[S.path]||{};
+  const items=[...T.interview.map((x,i)=>["i"+i,x]),...T.portfolio.map((x,i)=>["p"+i,x])];const got=items.filter(([k])=>rd[k]).length;
+  const tw=WEEKS.slice(CORE_N),twDone=tw.filter(w=>ALL.filter(x=>x.w===w[0]).every(x=>S.done[x.id])).length;
+  const ck=(arr,pre)=>arr.map((x,i)=>`<label class="chk"><input type="checkbox" data-r="${pre+i}" ${rd[pre+i]?"checked":""}> <span>${esc(x)}</span></label>`).join("");
+  $("#track").innerHTML=`<h2>Your track: ${esc(T.short)}</h2>
+   <div class="stats"><div class="stat"><b>${twDone}/5</b><span>track weeks finished</span></div><div class="stat"><b>${got}/${items.length}</b><span>readiness items ticked</span></div><div class="stat"><b>${T.certs.length}</b><span>certifications to target</span></div></div>
+   <div class="grid" style="margin-top:14px">${tw.map(w=>`<div class="card"><span class="pill">Week ${w[0]}</span><h3>${esc(w[1])}</h3><ol class="small">${w[2].map(t=>`<li>${esc(t)}</li>`).join("")}</ol><p class="small mute">Build: ${esc(w[3])}</p></div>`).join("")}</div>
+   <h3>Certifications</h3><table class="stack"><thead><tr><th>Certification</th><th>Exam</th><th>Why it matters</th></tr></thead><tbody>${T.certs.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td>${esc(c[2])}</td></tr>`).join("")}</tbody></table>
+   <p class="small mute">Exam codes and names change often, so check Microsoft Learn or the vendor's page before you book. Exam fees are not in the cost estimate.</p>
+   <h3>Role-readiness checklist</h3><p class="small">Tick an interview topic when you can answer it out loud in two minutes without notes, and a portfolio item when it is public with a README and a short demo.</p>
+   <div class="grid"><div class="card"><h3>Interview topics</h3>${ck(T.interview,"i")}</div><div class="card"><h3>Portfolio</h3>${ck(T.portfolio,"p")}</div></div>`;
+  document.querySelectorAll("[data-r]").forEach(c=>c.onchange=()=>{rd[c.dataset.r]=c.checked||undefined;if(!c.checked)delete rd[c.dataset.r];save();paint()});
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{setPath(b.dataset.p);paint()})};paint()}
 
 /* ================= LESSON ================= */
 function renderLesson(id){const L=LESSONS[id];const meta=ALL.find(x=>x.id===id);const idx=ALL.indexOf(meta);
@@ -912,9 +988,9 @@ function renderSettings(){S.ai=S.ai||{};S.ai.base=S.ai.base||{};S.ai.model=S.ai.
  t.onchange=fields;fields();
  $("#st-test").onclick=async()=>{$("#st-res").textContent="Testing...";try{const r=await callAI([{role:"user",content:"Reply with the words: connection works."}],"You are a test endpoint.",()=>{});$("#st-res").innerHTML='<span class="ok">Works:</span> '+esc(r.slice(0,80))}catch(e){$("#st-res").innerHTML='<span class="bad">'+esc((e&&e.msg)||"Failed")+"</span>"}};
  const l=$("#st-l");l.value=S.ai.lab||"ollama";const lc=()=>{S.ai.lab=l.value;save();$("#st-code").textContent=labConfigCode(l.value)};l.onchange=lc;lc();
- $("#ex").onclick=async()=>{const data=JSON.stringify({learnai:1,done:S.done,notes:S.notes,quiz:S.quiz,rev:S.rev||{},path:S.path,start:S.start});try{await navigator.clipboard.writeText(data);$("#exr").textContent="Copied. Paste it into the other copy's Import box."}catch(e){$("#imt").value=data;$("#exr").textContent="Copy blocked: your progress is in the box below, select it and copy."}};
+ $("#ex").onclick=async()=>{const data=JSON.stringify({learnai:1,done:S.done,notes:S.notes,quiz:S.quiz,rev:S.rev||{},ready:S.ready||{},path:S.path,start:S.start});try{await navigator.clipboard.writeText(data);$("#exr").textContent="Copied. Paste it into the other copy's Import box."}catch(e){$("#imt").value=data;$("#exr").textContent="Copy blocked: your progress is in the box below, select it and copy."}};
  $("#im").onclick=()=>{try{const r=JSON.parse($("#imt").value);if(!r||!r.learnai)throw 0;
-  S.done=Object.assign({},r.done||{},S.done);S.notes=Object.assign({},r.notes||{},S.notes);S.quiz=Object.assign({},r.quiz||{},S.quiz);S.rev=Object.assign({},r.rev||{},S.rev||{});if(r.start&&(!S.start||r.start<S.start))S.start=r.start;save();
+  S.done=Object.assign({},r.done||{},S.done);S.notes=Object.assign({},r.notes||{},S.notes);S.quiz=Object.assign({},r.quiz||{},S.quiz);S.rev=Object.assign({},r.rev||{},S.rev||{});S.ready=Object.assign({},r.ready||{},S.ready||{});if(r.start&&(!S.start||r.start<S.start))S.start=r.start;save();
   $("#imr").innerHTML='<span class="ok">Imported '+Object.keys(r.done||{}).length+" completed sessions.</span>"}catch(e){$("#imr").innerHTML='<span class="bad">That doesn\'t look like copied progress.</span>'}}}
 
 /* ================= VISUALS ================= */
@@ -1042,7 +1118,7 @@ const INTER={
   const timer=setTimeout(()=>{},10000);
   try{const snap=await dbDoc.get();clearTimeout(timer);
    if(snap.exists){const r=snap.data()||{};
-    const merged={done:Object.assign({},r.done||{},S.done),notes:Object.assign({},S.notes,r.notes||{}),quiz:Object.assign({},S.quiz,r.quiz||{}),path:r.path||S.path,ai:Object.assign({},r.ai||{},S.ai||{}),rev:Object.assign({},r.rev||{},S.rev||{}),start:[r.start,S.start].filter(Boolean).sort()[0]||null};S=merged;}
+    const merged={done:Object.assign({},r.done||{},S.done),notes:Object.assign({},S.notes,r.notes||{}),quiz:Object.assign({},S.quiz,r.quiz||{}),path:r.path||S.path,ai:Object.assign({},r.ai||{},S.ai||{}),ready:Object.assign({},r.ready||{},S.ready||{}),rev:Object.assign({},r.rev||{},S.rev||{}),start:[r.start,S.start].filter(Boolean).sort()[0]||null};S=merged;buildWeeks();}
    save();$("#syncnote").textContent="Progress syncs to your Claude account across devices.";route()}catch(e){clearTimeout(timer)}}}
  if(sm||tts){const h=(location.hash||"").slice(1);if(LESSONS[h])route()}
 }catch(e){}})();

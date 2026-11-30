@@ -1,13 +1,13 @@
 # Learnai Academy
 
-A personal AI learning academy that replaces a paid course: 24 weeks, 120 one-hour sessions (5 a week), about 30% theory and 70% hands-on. It covers the history of AI, vibe coding and AI-assisted development, data and big data, ML, deep learning, prompt and context engineering, LangChain, LlamaIndex and Semantic Kernel, fine-tuning, RAG, LangGraph, MCP and A2A, multi-agent frameworks (Microsoft Agent Framework, AutoGen, CrewAI), evals and observability (LangSmith, Langfuse), guardrails, cost control and LLMOps, seen through an Azure architect's eyes.
+A personal AI learning academy that replaces a paid course: 23 core weeks plus a 5-week career track, 140 one-hour sessions (5 a week), about 30% theory and 70% hands-on. It covers the history of AI, vibe coding and AI-assisted development, data and big data, ML, deep learning, prompt and context engineering, LangChain, LlamaIndex and Semantic Kernel, fine-tuning, RAG, LangGraph, MCP and A2A, multi-agent frameworks (Microsoft Agent Framework, AutoGen, CrewAI), evals and observability (LangSmith, Langfuse), guardrails, cost control and LLMOps, seen through an Azure architect's eyes.
 
 The whole site is one static file, `site/index.html`. No build step.
 
 ## What's inside
 
 - **Today view**: route map of the 8 phases, next session, streak, and a planned-vs-actual pace chart.
-- **Syllabus**: all 120 sessions, each week with a build project and the tools you'll use.
+- **Syllabus**: all 140 sessions, each week with a build project and the tools you'll use.
 - **Skills map**: 69 skills in 13 areas, linked to the weeks that teach them. Pick a career path to highlight its focus weeks.
 - **Career paths**: AI Solutions Architect (Azure), AI Agent Engineer, Forward Deployed Engineer, AI Platform / LLMOps Engineer, AI Governance & Security.
 - **Open models**: recommended open-weight models by task and hardware, and ways to run them. Labs default to free local models via Ollama.
